@@ -4,7 +4,7 @@
   "source": "Runecrafted",
   "category": "Surplus",
   "costRule": "per-level",
-  "description": "<p>[effect:harvest][dark-gray]Harvesting[/dark-gray][/effect] crops refills a small amount of hunger. If your hunger is full, you gain saturation instead.</p>",
+  "description": "<p>[term:harvest][dark-gray]Harvesting[/dark-gray][/term] crops refills a small amount of hunger. If your hunger is full, you gain saturation instead.</p>",
   "maxLevel": 1,
   "items": [
     "Hoes"
@@ -21,5 +21,6 @@
   "discoverer": "Frostearrific",
   "discoveredDate": "2023-09-05",
   "discoveredBy": "Frostearrific on 9/5/23 4:03 AM ",
-  "sourceRecordId": "recRqfSONH0wLCEEd"
+  "sourceRecordId": "recRqfSONH0wLCEEd",
+  "runeTags": []
 }
