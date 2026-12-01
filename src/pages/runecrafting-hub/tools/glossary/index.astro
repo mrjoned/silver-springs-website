@@ -1,0 +1,141 @@
+---
+import { glossaryEntries } from '../../../../lib/site-catalogs.js';
+
+const legacyNames = new Map([
+  ['arcanumbonus', 'Arcanum Bonus'],
+  ['autoharvest', 'Auto-Harvest'],
+  ['curse', 'Curse Spell'],
+  ['eldritchspells', 'Eldritch Spells'],
+  ['occultmats', 'Occult Materials'],
+  ['runebonus', 'Runecrafting Bonus'],
+]);
+
+const terms = glossaryEntries().map(({ key, name, description }) => ({
+  key,
+  title: name.trim() || legacyNames.get(key) || key.replaceAll('-', ' ').replace(/^./, letter => letter.toUpperCase()),
+  description,
+})).sort((a, b) => a.title.localeCompare(b.title, 'en'));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Runecrafting Glossary</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" />
+  </head>
+  <body>
+    <main>
+      <h1>Runecrafting Glossary</h1>
+      {terms.length ? (
+        <>
+          <div class="search" hidden>
+            <label for="glossary-search">Search terms and definitions</label>
+            <input type="search" id="glossary-search" placeholder="Try parry or luck" />
+            <p id="glossary-count" role="status"></p>
+          </div>
+          <dl>
+            {terms.map(({ key, title, description }) => (
+              <div class="term" data-term={key}>
+                <dt>{title}</dt>
+                <dd>{description}</dd>
+              </div>
+            ))}
+          </dl>
+          <p id="glossary-no-results" hidden>No matching terms.</p>
+        </>
+      ) : (
+        <p>Glossary entries will appear here when published.</p>
+      )}
+    </main>
+    <script is:inline>
+      const input = document.getElementById('glossary-search');
+      if (input) {
+        const count = document.getElementById('glossary-count');
+        const empty = document.getElementById('glossary-no-results');
+        const normalize = value => value.normalize('NFKC').toLocaleLowerCase('en');
+        const entries = [...document.querySelectorAll('[data-term]')].map(row => ({
+          row,
+          text: normalize(row.textContent.replace(/\s+/g, ' ') + ' ' + row.dataset.term),
+        }));
+        function filter() {
+          const query = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
+          let visible = 0;
+          for (const { row, text } of entries) {
+            row.hidden = !query.every(word => text.includes(word));
+            if (!row.hidden) visible++;
+          }
+          count.textContent = visible === 1 ? '1 term' : `${visible} terms`;
+          empty.hidden = visible !== 0;
+        }
+        input.addEventListener('input', filter);
+        filter();
+        input.closest('.search').hidden = false;
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: dark;
+    color: #f7f4fa;
+    background: #090a10;
+    font: 1rem/1.55 "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+
+  main {
+    min-height: 15rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    background: #171923;
+    border: 1px solid #343342;
+    border-radius: 14px;
+  }
+
+  h1 {
+    margin: 0 0 1.15rem;
+    font-size: clamp(1.5rem, 4vw, 2.15rem);
+    line-height: 1.15;
+    letter-spacing: -.025em;
+  }
+
+  label { display: block; margin-bottom: .3rem; font-weight: 700; }
+
+  input {
+    width: min(100%, 28rem);
+    min-height: 44px;
+    padding: .55rem .75rem;
+    border: 1px solid #68546b;
+    border-radius: .5rem;
+    background: #101117;
+    color: inherit;
+    font: inherit;
+  }
+
+  input::placeholder { color: #b8b5c5; }
+  input:focus-visible { outline: 2px solid #c48aff; outline-offset: 2px; }
+  p { color: #c8c3d1; }
+  #glossary-count { margin: .5rem 0 .8rem; font-size: .875rem; }
+  dl { margin: 0; }
+
+  .term {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
+    gap: .25rem 1.25rem;
+    padding: .75rem 0;
+    border-top: 1px solid #343342;
+    overflow-wrap: anywhere;
+  }
+
+  dt { color: #ffb2d7; font-weight: 700; }
+  dd { margin: 0; color: #e0dbe8; white-space: pre-line; }
+
+  @media (max-width: 35rem) {
+    .term { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -60,7 +60,7 @@ assert.match(tip,/tabindex="0" role="button"/);
 assert.match(tip,/Level I: 40%\nLevel II: 80%/);
 assert.match(tip,/sss-color-gold/);
 assert(!tip.includes('[effect:'));
-assert.match(format('[term:freezing]freezing[/term]',{},glossary),/A shared explanation/);
+assert.match(format('[term:freezing]freezing[/term]',{},glossary),/data-explanation="A shared explanation\."/);
 assert(!format('[term:freezing]freezing[/term]',{},[{...glossary[0],draft:true}]).includes('data-explanation'));
 assert(!format('[effect:speed]speed[/effect]',{}).includes('data-explanation'));
 assert.match(format('[effect:speed]speed[/effect]',effects),/40%/);

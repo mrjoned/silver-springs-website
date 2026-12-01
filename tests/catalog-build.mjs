@@ -7,7 +7,7 @@ const build=()=>{try{execFileSync(process.execPath,['node_modules/astro/bin/astr
 const read=p=>readFileSync(p,'utf8');
 const enchant={name:'Fixture',source:'Runecrafted',category:'Damage',description:'Fixture',draft:false,maxLevel:2,items:['Swords'],costRule:'per-level',rune1:'Aegis',rune2:'Aegis',rune3:'Chills',rune4:'Chills',rune5:'Void',incompatibleRunecrafted:[],incompatibleVanilla:[],runeTags:[],researchers:[]};
 const fixtures=[
- ['src/content/glossary/catalog-integration-term.json',{key:'catalog-integration-term',description:'Published glossary explanation.',draft:false}],
+ ['src/content/glossary/catalog-integration-term.json',{key:'catalog-integration-term',name:'Catalog integration glossary title',description:'Published glossary explanation.',draft:false}],
  ['src/content/glossary/catalog-integration-hidden.json',{key:'catalog-integration-hidden',name:'Hidden glossary term',draft:true}],
  ['src/content/enchantments/catalog-integration-new.json',{...enchant,sourceRecordId:'',name:'Catalog integration enchantment',draft:false,description:'A temporary effect from the CMS catalog.'}],
  ['src/content/enchantments/catalog-integration-draft.json',{name:'Hidden catalog integration enchantment',draft:true}],
@@ -30,6 +30,10 @@ try{
  assert(payload.enchantments.some(e=>e.name==='Catalog integration enchantment'));
  assert(!payload.enchantments.some(e=>e.name==='Hidden catalog integration enchantment'));
  assert.deepEqual(JSON.parse(read('dist/runecrafting-hub/tools/enchantments.json')),payload);
+ const glossaryPath='dist/runecrafting-hub/tools/glossary/index.html';
+ assert(read(glossaryPath).includes('Catalog integration glossary title'));
+ assert(read(glossaryPath).includes('Published glossary explanation.'));
+ assert(!read(glossaryPath).includes('Hidden glossary term'));
  for(const tool of tools){const html=read('dist/runecrafting-hub/tools/'+tool+'.html');assert(html.includes('Published glossary explanation.'));assert(!html.includes('Hidden glossary term'));assert(html.includes('Catalog integration enchantment'));assert(!html.includes('Hidden catalog integration enchantment'));assert(!html.includes('__SSS_'));}
  for(const tool of tools){
   const html=read('dist/runecrafting-hub/tools/'+tool+'.html');
@@ -51,6 +55,7 @@ try{
  writeFileSync(fixtures[0][0],JSON.stringify({...fixtures[0][1],description:'Edited glossary explanation.'}));
  build();
  assert(read('dist/api/enchantments').includes('Edited glossary explanation.'));
+ assert(read(glossaryPath).includes('Edited glossary explanation.'));
  for(const tool of tools)assert(read('dist/runecrafting-hub/tools/'+tool+'.html').includes('Edited glossary explanation.'));
  assert(read('dist/valor-shop/index.html').includes('9 Rune of Echoes'));
  assert(read('dist/content-overview/index.html').includes('9 Rune of Echoes'));

@@ -7,6 +7,7 @@ const valor=import.meta.glob('../content/valor-items/*.json',{eager:true,import:
 const templates=import.meta.glob('../catalog-templates/*.html',{eager:true,query:'?raw',import:'default'});
 const entries=files=>Object.entries(files).map(([path,value])=>({...value,id:path.split('/').pop().replace(/\.json$/,'')}));
 const catalog=makeGameCatalogs(entries(enchantments),entries(valor),entries(glossary));
+export const glossaryEntries=()=>catalog.glossary;
 export const enchantmentData=()=>data(catalog);
 export const renderTool=name=>tool(name,catalog,templates['../catalog-templates/'+name]);
 export const renderValorShop=()=>shop(catalog,templates['../catalog-templates/valor-shop.html'],legacyIds);

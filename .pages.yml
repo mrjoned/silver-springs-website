@@ -519,9 +519,9 @@ content:
     required: true
     pattern: '^[a-z][a-z0-9-]*$'
   - name: name
-    label: Display name (optional)
+    label: Glossary display name (optional)
     type: string
-    description: Leave blank to show only the explanation in the tooltip.
+    description: Title on the Glossary tab. Leave blank to use a readable version of the term key. Hover text uses the explanation below.
   - name: description
     label: Explanation
     type: text

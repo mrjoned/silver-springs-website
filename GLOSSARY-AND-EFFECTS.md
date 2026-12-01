@@ -22,7 +22,7 @@ Keep your current wording; only add the tags around the phrase you want explaine
 
 ## Shared glossary
 
-Open **Runecrafting Glossary** in Pages CMS. Add a term with a key (such as `freezing`), a display name, and its explanation. Keep Draft off when ready to publish. Write explanations as plain text; line breaks are supported.
+Open **Runecrafting Glossary** in Pages CMS. Add a term with a key (such as `freezing`) and its explanation. **Glossary display name** sets the title on the Glossary tab. If left blank, the tab uses a readable version of the key. Hover text shows the explanation. Turn Draft off when ready to publish. Write explanations in plain text. Line breaks are supported.
 
 Reference the term in any enchantment:
 
@@ -41,4 +41,4 @@ The displayed words can differ from the key. Updating one glossary entry updates
 
 You can use bold, italics, and underline within the marked text. Keep each pair of tags in one paragraph, outside code samples and links. Do not nest tooltip tags within other tooltip tags. Tags remain visible in Pages CMS; the published website shows the tooltip. Unknown keys or unfinished tags remain visible so missing references can be corrected.
 
-No existing descriptions or gameplay values are changed by this update. The glossary starts empty. After installing, configure one effect, save, wait for Cloudflare's deployment, and verify it in the Lexicon before adding more.
+After saving a glossary term, verify the Glossary tab and its Lexicon tooltip once Cloudflare deploys the update.
