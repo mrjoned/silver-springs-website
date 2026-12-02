@@ -10,10 +10,10 @@ const legacyNames = new Map([
   ['runebonus', 'Runecrafting Bonus'],
 ]);
 
-const terms = glossaryEntries().map(({ key, name, description }) => ({
+const terms = glossaryEntries().map(({ key, name, description, glossaryDescription }) => ({
   key,
   title: name.trim() || legacyNames.get(key) || key.replaceAll('-', ' ').replace(/^./, letter => letter.toUpperCase()),
-  description,
+  description: glossaryDescription?.trim() || description,
 })).sort((a, b) => a.title.localeCompare(b.title, 'en'));
 ---
 

@@ -22,7 +22,7 @@ Keep your current wording; only add the tags around the phrase you want explaine
 
 ## Shared glossary
 
-Open **Runecrafting Glossary** in Pages CMS. Add a term with a key (such as `freezing`) and its explanation. **Glossary display name** sets the title on the Glossary tab. If left blank, the tab uses a readable version of the key. Hover text shows the explanation. Turn Draft off when ready to publish. Write explanations in plain text. Line breaks are supported.
+Open **Runecrafting Glossary** in Pages CMS. Add a term with a key (such as `freezing`) and write a short definition in **Hover text**. Use **Glossary explanation** to give the term a more detailed definition on the Glossary tab. When that field is blank, the tab shows the hover text. **Glossary display name** sets the title on the tab and defaults to a readable version of the key. Turn Draft off when ready to publish. Write both explanations in plain text. Line breaks are supported.
 
 Reference the term in any enchantment:
 

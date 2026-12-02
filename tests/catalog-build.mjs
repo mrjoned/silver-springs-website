@@ -7,12 +7,13 @@ const build=()=>{try{execFileSync(process.execPath,['node_modules/astro/bin/astr
 const read=p=>readFileSync(p,'utf8');
 const enchant={name:'Fixture',source:'Runecrafted',category:'Damage',description:'Fixture',draft:false,maxLevel:2,items:['Swords'],costRule:'per-level',rune1:'Aegis',rune2:'Aegis',rune3:'Chills',rune4:'Chills',rune5:'Void',incompatibleRunecrafted:[],incompatibleVanilla:[],runeTags:[],researchers:[]};
 const fixtures=[
- ['src/content/glossary/catalog-integration-term.json',{key:'catalog-integration-term',name:'Catalog integration glossary title',description:'Published glossary explanation.',draft:false}],
- ['src/content/glossary/catalog-integration-hidden.json',{key:'catalog-integration-hidden',name:'Hidden glossary term',draft:true}],
+ ['src/content/glossary/catalog-integration-term.json',{key:'catalog-integration-term',name:'Catalog integration glossary title',description:'Short hover definition.',glossaryDescription:'Detailed glossary-only definition.',draft:false}],
+ ['src/content/glossary/catalog-integration-hidden.json',{key:'catalog-integration-hidden',name:'Hidden glossary term',glossaryDescription:'Hidden detailed definition.',draft:true}],
  ['src/content/enchantments/catalog-integration-new.json',{...enchant,sourceRecordId:'',name:'Catalog integration enchantment',draft:false,description:'A temporary effect from the CMS catalog.'}],
  ['src/content/enchantments/catalog-integration-draft.json',{name:'Hidden catalog integration enchantment',draft:true}],
  ['src/content/valor-items/catalog-integration-new.json',{sourceRecordId:'',name:'Catalog integration artifact',category:'Artifact',description:'A temporary artifact from the CMS catalog.',cost:'2 Sticks + 3 Rune of Echoes',skillRequirements:'N/A',acquisition:'Test only',shop:'material',order:999,draft:false,relatedEnchantments:['src/content/enchantments/catalog-integration-new.json']}],
- ['src/content/valor-items/catalog-integration-draft.json',{name:'Hidden catalog integration artifact',draft:true}]
+ ['src/content/valor-items/catalog-integration-draft.json',{name:'Hidden catalog integration artifact',draft:true}],
+ ['src/content/glossary/catalog-integration-legacy.json',{key:'catalog-integration-legacy',name:'Catalog integration legacy term',description:'Fallback hover definition.',draft:false}]
 ];
 // Recover only our own known fixtures if a previous interrupted test left them behind.
 for(const [path,value] of fixtures)if(existsSync(path)){
@@ -25,16 +26,21 @@ try{
  for(const [path,value]of fixtures){writeFileSync(path,JSON.stringify(value),{flag:'wx'});created.push(path);}
  build();
  const payload=JSON.parse(read('dist/api/enchantments'));
- assert(payload.glossary.some(t=>t.key==='catalog-integration-term'&&t.description==='Published glossary explanation.'));
+ const tooltip=payload.glossary.find(t=>t.key==='catalog-integration-term');
+ assert.equal(tooltip?.description,'Short hover definition.');
+ assert(!Object.hasOwn(tooltip,'glossaryDescription'));
  assert(!payload.glossary.some(t=>t.key==='catalog-integration-hidden'));
  assert(payload.enchantments.some(e=>e.name==='Catalog integration enchantment'));
  assert(!payload.enchantments.some(e=>e.name==='Hidden catalog integration enchantment'));
  assert.deepEqual(JSON.parse(read('dist/runecrafting-hub/tools/enchantments.json')),payload);
  const glossaryPath='dist/runecrafting-hub/tools/glossary/index.html';
  assert(read(glossaryPath).includes('Catalog integration glossary title'));
- assert(read(glossaryPath).includes('Published glossary explanation.'));
+ assert(read(glossaryPath).includes('Detailed glossary-only definition.'));
+ assert(read(glossaryPath).includes('Fallback hover definition.'));
+ assert(!read(glossaryPath).includes('Short hover definition.'));
  assert(!read(glossaryPath).includes('Hidden glossary term'));
- for(const tool of tools){const html=read('dist/runecrafting-hub/tools/'+tool+'.html');assert(html.includes('Published glossary explanation.'));assert(!html.includes('Hidden glossary term'));assert(html.includes('Catalog integration enchantment'));assert(!html.includes('Hidden catalog integration enchantment'));assert(!html.includes('__SSS_'));}
+ assert(!read(glossaryPath).includes('Hidden detailed definition.'));
+ for(const tool of tools){const html=read('dist/runecrafting-hub/tools/'+tool+'.html');assert(html.includes('Short hover definition.'));assert(!html.includes('Detailed glossary-only definition.'));assert(!html.includes('Hidden glossary term'));assert(html.includes('Catalog integration enchantment'));assert(!html.includes('Hidden catalog integration enchantment'));assert(!html.includes('__SSS_'));}
  for(const tool of tools){
   const html=read('dist/runecrafting-hub/tools/'+tool+'.html');
   for(const asset of ['description-format.js','description-format.css','hub-data.js']){
@@ -52,11 +58,12 @@ try{
  // Edit a published file without cleaning the build cache, then check every consumer again.
  const edited={...fixtures[4][1],cost:'9 Rune of Echoes',description:'Edited artifact effect.'};
  writeFileSync(fixtures[4][0],JSON.stringify(edited));
- writeFileSync(fixtures[0][0],JSON.stringify({...fixtures[0][1],description:'Edited glossary explanation.'}));
+ writeFileSync(fixtures[0][0],JSON.stringify({...fixtures[0][1],description:'Edited hover definition.',glossaryDescription:'Edited detailed definition.'}));
  build();
- assert(read('dist/api/enchantments').includes('Edited glossary explanation.'));
- assert(read(glossaryPath).includes('Edited glossary explanation.'));
- for(const tool of tools)assert(read('dist/runecrafting-hub/tools/'+tool+'.html').includes('Edited glossary explanation.'));
+ assert(read('dist/api/enchantments').includes('Edited hover definition.'));
+ assert(read(glossaryPath).includes('Edited detailed definition.'));
+ assert(!read(glossaryPath).includes('Edited hover definition.'));
+ for(const tool of tools)assert(read('dist/runecrafting-hub/tools/'+tool+'.html').includes('Edited hover definition.'));
  assert(read('dist/valor-shop/index.html').includes('9 Rune of Echoes'));
  assert(read('dist/content-overview/index.html').includes('9 Rune of Echoes'));
  assert(read('dist/valor-shop/index.html').includes('Edited artifact effect.'));

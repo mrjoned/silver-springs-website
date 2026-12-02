@@ -47,6 +47,7 @@ export function makeGameCatalogs(enchantmentRows,valorRows,glossaryRows=[]) {
     assert(!termKeys.has(term.key),'duplicate glossary key '+term.key);termKeys.add(term.key);
     assert(text(term.name),'glossary/'+term.key+' has an invalid display name');
     assert(text(term.description)&&term.description.trim(),term.key+' needs an explanation');
+    assert(term.glossaryDescription==null||text(term.glossaryDescription),term.key+' has an invalid glossary explanation');
   }
   const enchantments=publishedEntries(enchantmentRows,'enchantments');
   for(const e of enchantments) {
@@ -123,7 +124,8 @@ export function enchantmentData(catalog=loadGameCatalogs()) {
     }
     e.incompatible=[...new Set(e.incompatible.filter(name=>name!==e.name))];
   }
-  return {enchantments,glossary:catalog.glossary||[],items:[...new Set(enchantments.flatMap(e=>e.items))].sort(),_dataSource:'repository'};
+  const glossary=(catalog.glossary||[]).map(({glossaryDescription,...term})=>term);
+  return {enchantments,glossary,items:[...new Set(enchantments.flatMap(e=>e.items))].sort(),_dataSource:'repository'};
 }
 export function valorData(catalog=loadGameCatalogs()) {
   return catalog.valor.map(e=>({Id:e.id,Name:e.name,Category:e.category,Description:e.description,Cost:e.cost,'Skill Requirements':e.skillRequirements,'Acquisition (Non-Purchaseable)':e.acquisition,Shop:e.shop,RelatedEnchantments:e.relatedEnchantments.map(id=>catalog.enchantments.find(e=>e.id===id).name)}));

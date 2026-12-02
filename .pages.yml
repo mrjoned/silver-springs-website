@@ -521,11 +521,16 @@ content:
   - name: name
     label: Glossary display name (optional)
     type: string
-    description: Title on the Glossary tab. Leave blank to use a readable version of the term key. Hover text uses the explanation below.
+    description: Title on the Glossary tab. Leave blank to use a readable version of the term key.
   - name: description
-    label: Explanation
+    label: Hover text
     type: text
     required: true
+    description: Short explanation shown when players hover over the term in the Hub tools.
+  - name: glossaryDescription
+    label: Glossary explanation (optional)
+    type: text
+    description: Longer explanation for the Glossary tab. Leave blank to use the hover text there too.
   - name: draft
     label: Draft (hide explanation)
     type: boolean
