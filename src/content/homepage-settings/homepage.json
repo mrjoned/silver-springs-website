@@ -2,5 +2,7 @@
   "name": "Homepage",
   "serverVersion": "26.3",
   "heroTagline": "Hardmode Java Minecraft, with our own unique spin!",
-  "homepageNotice": "<p></p><p></p>"
+  "homepageNotice": "<p>The Splurge is starting in under a week!</p><p></p>",
+  "featuredLinkLabel": "The Splurge",
+  "featuredLinkUrl": "https://www.silverspringssurvival.com/changelog-and-faq/thesplurge2026/"
 }
