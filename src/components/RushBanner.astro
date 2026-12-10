@@ -3,80 +3,205 @@
   <div class="rush-info"><span class="rush-dot" aria-hidden="true"></span><div><strong data-rush-title>Rush Weekends</strong><p data-rush-date>Every Saturday at 2 AM through Monday at 1:59 AM Central time.</p></div></div>
   <div class="rush-right"><span data-rush-countdown></span><a href="/content-overview/#sscc/vanilla/events">About Rush Weekends →</a></div>
 </aside>
-<aside class="event-banner" aria-label="Ongoing events" hidden>
-  <strong>Happening now</strong>
+<aside class="event-banner" aria-labelledby="homepage-events-heading" hidden>
+  <strong id="homepage-events-heading">Happening now</strong>
   <div data-active-events></div>
   <a href="/calendar/">View event calendar →</a>
 </aside>
 </div>
 <script>
-import {activeEvents} from '../lib/active-events.js';
-import {rushAt,countdown} from '../lib/rush-schedule.js';
-const banner=document.querySelector('.rush-banner');
-if(banner){
- const title=banner.querySelector('[data-rush-title]')!,date=banner.querySelector('[data-rush-date]')!,timer=banner.querySelector('[data-rush-countdown]')!;
- const local=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
- let previous='';
- function update(){const now=Date.now(),rush=rushAt(now),key=rush.name+String(rush.active);if(key!==previous){title.textContent=`${rush.active?'Active':'Upcoming'} Rush: ${rush.name}`;banner!.classList.toggle('is-active',rush.active);date.textContent=`${rush.active?'Ends':'Starts'} ${local.format(new Date(rush.target))} · your local time`;previous=key;}timer.textContent=`${rush.active?'Ends':'Starts'} in ${countdown(rush.target-now)}`;}
- update();setInterval(update,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
+import { activeEvents } from '../lib/active-events.js';
+import { countdown, rushAt } from '../lib/rush-schedule.js';
+
+type CalendarEvent = {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  allDay: boolean;
+  category: string;
+};
+
+type BannerEvent = {
+  id: string;
+  title: string;
+  href?: string;
+  active: boolean;
+  target: number;
+};
+
+// Announced times for the initial render and when the calendar is unavailable.
+const featured = [
+  {
+    id: 'cgr66c1l68pjebb56gq34b9k75gmab9o6cs3cb9gccp30or274qj2e3170',
+    title: 'The Splurge',
+    start: '2026-12-12T19:00:00-06:00',
+    end: '2026-12-19T19:00:00-06:00',
+    href: '/changelog-and-faq/thesplurge2026/',
+  },
+  {
+    id: '6jbfg6gskts080qqrtfamb7kkn',
+    title: 'Silver Springs UHC',
+    start: '2026-12-13T14:00:00-06:00',
+    end: '2026-12-13T16:00:00-06:00',
+    href: '/changelog-and-faq/silverspringsuhc/',
+  },
+];
+const featuredIds = new Set(featured.map(event => event.id));
+const central = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Chicago', year: 'numeric', month: '2-digit',
+});
+const localTime = new Intl.DateTimeFormat(undefined, {
+  weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric',
+  minute: '2-digit', timeZoneName: 'short',
+});
+
+const rushPanel = document.querySelector<HTMLElement>('.rush-banner')!;
+const rushTitle = rushPanel.querySelector<HTMLElement>('[data-rush-title]')!;
+const rushDate = rushPanel.querySelector<HTMLElement>('[data-rush-date]')!;
+const rushTimer = rushPanel.querySelector<HTMLElement>('[data-rush-countdown]')!;
+const eventPanel = document.querySelector<HTMLElement>('.event-banner')!;
+const eventHeading = document.querySelector<HTMLElement>('#homepage-events-heading')!;
+const eventList = document.querySelector<HTMLElement>('[data-active-events]')!;
+
+let calendar: CalendarEvent[] | null = null;
+let zone = 'America/Chicago';
+let lastSignature = '';
+let lastRush = '';
+let lastFetch = 0;
+let busy = false;
+let timers: { node: HTMLElement; verb: string; target: number }[] = [];
+
+function updateRush(now: number, hidden: boolean) {
+  rushPanel.hidden = hidden;
+  if (hidden) return;
+
+  const rush = rushAt(now);
+  const key = rush.name + String(rush.active);
+  const verb = rush.active ? 'Ends' : 'Starts';
+  if (key !== lastRush) {
+    lastRush = key;
+    rushPanel.classList.toggle('is-active', rush.active);
+    rushTitle.textContent = (rush.active ? 'Active' : 'Upcoming') + ' Rush: ' + rush.name;
+    rushDate.textContent = verb + ' ' + localTime.format(new Date(rush.target)) + ' · your local time';
+  }
+  rushTimer.textContent = verb + ' in ' + countdown(rush.target - now);
 }
 
-const eventPanel=document.querySelector<HTMLElement>('.event-banner');
-const eventList=document.querySelector<HTMLElement>('[data-active-events]');
-if(eventPanel && eventList){
- let events: any[] = [], zone='America/Chicago', lastSignature='', busy=false, lastFetch=0;
- const localEnd=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
- function renderEvents(){
-   const current=activeEvents(events,Date.now(),zone);
-   const signature=JSON.stringify(current.map(e=>[e.id,e.title,e.endMs]));
-   eventPanel!.hidden=current.length===0;
-   if(signature===lastSignature)return;
-   lastSignature=signature;eventList!.replaceChildren();
-   for(const event of current){
-     const item=document.createElement('div');
-     item.className='active-event';
-     const name=document.createElement('p');name.textContent=event.title;
-     const end=document.createElement('small');
-     end.textContent='Ends '+localEnd.format(new Date(event.endMs))+' · your local time';
-     item.append(name,end);eventList!.append(item);
-   }
- }
- async function refreshEvents(){
-   if(busy)return;busy=true;lastFetch=Date.now();
-   const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),15000);
-   try {
-     const central=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit'});
-     const parts=central.formatToParts(new Date());
-     const month=parts.find(p=>p.type==='year')!.value+'-'+parts.find(p=>p.type==='month')!.value;
-     const response=await fetch('/api/calendar?month='+month,{signal:abort.signal});
-     if(!response.ok)throw new Error('Calendar unavailable');
-     const data=await response.json();
-     if(data.source!=='google'||!Array.isArray(data.events))throw new Error('Invalid calendar');
-     events=data.events;zone=data.timeZone||'America/Chicago';renderEvents();
-   }catch{events=[];renderEvents();}
-   finally{clearTimeout(timeout);busy=false;}
- }
- refreshEvents();
- setInterval(renderEvents,1000);
- setInterval(()=>{if(!document.hidden)refreshEvents();},300000);
- document.addEventListener('visibilitychange',()=>{
-   if(!document.hidden){renderEvents();if(Date.now()-lastFetch>=300000)refreshEvents();}
- });
+function renderEvents() {
+  const now = Date.now();
+  const specialEvents: BannerEvent[] = featured.flatMap(event => {
+    // After a successful sync, the calendar can reschedule or remove these entries.
+    const scheduled = calendar === null ? event : calendar.find(item => item.id === event.id);
+    if (!scheduled) return [];
+    const start = Date.parse(scheduled.start);
+    const end = Date.parse(scheduled.end);
+    if (!Number.isFinite(start) || !(end > start && now < end)) return [];
+    const active = now >= start;
+    return [{ id: event.id, title: event.title, href: event.href, active, target: active ? end : start }];
+  });
+
+  const hasUpcoming = specialEvents.some(event => !event.active);
+  updateRush(now, hasUpcoming);
+  const events: BannerEvent[] = [
+    ...specialEvents,
+    ...activeEvents(calendar ?? [], now, zone)
+      .filter(event => !featuredIds.has(event.id))
+      .map(event => ({ id: event.id, title: event.title, active: true, target: event.endMs })),
+  ];
+
+  eventPanel.hidden = events.length === 0;
+  const signature = JSON.stringify(events);
+  if (signature !== lastSignature) {
+    lastSignature = signature;
+    const hasActive = events.some(event => event.active);
+    eventHeading.textContent = hasUpcoming ? (hasActive ? 'Events' : 'Upcoming events') : 'Happening now';
+
+    timers = [];
+    eventList.replaceChildren();
+    for (const event of events) {
+      const item = document.createElement('div');
+      item.className = 'active-event';
+
+      const name = document.createElement('p');
+      if (event.href) {
+        const link = document.createElement('a');
+        link.href = event.href;
+        link.textContent = event.title;
+        name.append(link);
+      } else {
+        name.textContent = event.title;
+      }
+
+      const verb = event.active ? 'Ends' : 'Starts';
+      const time = document.createElement('small');
+      time.textContent = verb + ' ' + localTime.format(new Date(event.target)) + ' · your local time';
+      item.append(name, time);
+      if (event.href) {
+        const timer = document.createElement('span');
+        timer.className = 'event-countdown';
+        item.append(timer);
+        timers.push({ node: timer, verb, target: event.target });
+      }
+      eventList.append(item);
+    }
+  }
+
+  for (const { node, verb, target } of timers) {
+    node.textContent = verb + ' in ' + countdown(target - now);
+  }
 }
+
+async function refreshEvents() {
+  if (busy) return;
+  busy = true;
+  lastFetch = Date.now();
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), 15000);
+  try {
+    const parts = central.formatToParts(new Date());
+    const month = parts.find(part => part.type === 'year')!.value + '-' +
+      parts.find(part => part.type === 'month')!.value;
+    const response = await fetch('/api/calendar?month=' + month, { signal: abort.signal });
+    if (!response.ok) throw new Error('Calendar unavailable');
+    const data = await response.json();
+    if (data.source !== 'google' || !Array.isArray(data.events)) throw new Error('Invalid calendar');
+    calendar = data.events;
+    zone = data.timeZone || 'America/Chicago';
+    renderEvents();
+  } catch {
+    // Keep the last successful schedule. The announced times cover initial outages.
+  } finally {
+    clearTimeout(timeout);
+    busy = false;
+  }
+}
+
+renderEvents();
+refreshEvents();
+setInterval(renderEvents, 1000);
+setInterval(() => {
+  if (!document.hidden) refreshEvents();
+}, 300000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  renderEvents();
+  if (Date.now() - lastFetch >= 300000) refreshEvents();
+});
 </script>
 <style>
 .weekend-strip{display:grid;gap:16px;margin-top:22px}
-.weekend-strip:has(.event-banner:not([hidden])){grid-template-columns:1fr 1fr}
 .event-banner{padding:18px 22px 26px;border:1px solid #4d6259;border-radius:12px;background:#16231e;color:#f7f4fa;min-width:0}
-.event-banner[hidden]{display:none}
+.event-banner[hidden],.rush-banner[hidden]{display:none}
 .event-banner strong{font-size:1.05rem}
 .event-banner :global(.active-event){margin:8px 0 12px}
 .event-banner :global(p){margin:0 0 4px;overflow-wrap:anywhere}
 .event-banner :global(small){color:#c8d0cb;font-size:.85rem}
 .event-banner a{color:#a7e5c4;font-size:.82rem;text-decoration:none}
 .event-banner a:hover{text-decoration:underline}
-@media(min-width:801px){.weekend-strip:has(.event-banner:not([hidden])) .rush-banner{flex-direction:column;align-items:flex-start;justify-content:center}.weekend-strip:has(.event-banner:not([hidden])) .rush-right{text-align:left}}
-@media(max-width:800px){.weekend-strip:has(.event-banner:not([hidden])){grid-template-columns:1fr}}
+.event-banner :global(.active-event p a){color:inherit;font-size:inherit}
+.event-banner :global(.event-countdown){display:block;margin-top:5px;color:#a7e5c4;font-size:.9rem;font-variant-numeric:tabular-nums}
+@media(min-width:801px){.weekend-strip:has(.rush-banner:not([hidden])):has(.event-banner:not([hidden])){grid-template-columns:1fr 1fr}.weekend-strip:has(.event-banner:not([hidden])) .rush-banner{flex-direction:column;align-items:flex-start;justify-content:center}.weekend-strip:has(.event-banner:not([hidden])) .rush-right{text-align:left}}
 
 .rush-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px 26px;margin:0;min-width:0;border:1px solid #514357;border-radius:12px;background:#1b1724;color:#f7f4fa;box-sizing:border-box}
 .rush-info{display:flex;align-items:center;gap:13px}.rush-dot{width:9px;height:9px;flex-shrink:0;border-radius:50%;background:#b7a0c9}.is-active .rush-dot{background:#8de4b2;box-shadow:0 0 12px #8de4b244}.rush-info strong{font-size:1.05rem}.rush-info p{margin:4px 0 0;color:#c8c0d0;font-size:.85rem}.rush-right{display:flex;flex-direction:column;gap:5px;text-align:right}.rush-right span{font-variant-numeric:tabular-nums;font-size:.9rem;color:#f6c8e1}.rush-right a{font-size:.82rem;color:#ffb2d7;text-decoration:none}.rush-right a:hover{text-decoration:underline}
