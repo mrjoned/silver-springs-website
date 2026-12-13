@@ -15,7 +15,7 @@ const published = renderContentRelease(content, release);
 const [beforeRush, afterRush] = published.content.split('<!--rush-status-->');
 if(afterRush === undefined) throw new Error('Guide Rush placement missing');
 ---
-<SiteLayout title={"Custom Content & Guides"} description={"Silver Springs Survival custom content and player tools."} styles={["/assets/chrome.css", "/content-overview/styles.css"]} scripts={["/content-overview/behavior.js"]}>
+<SiteLayout title={"Custom Content & Guides"} description={"Silver Springs Survival custom content and player tools."} styles={["/assets/chrome.css", "/content-overview/styles.css"]} scripts={["/content-overview/behavior.js?v=20261212-splurge-rotation"]}>
   <Fragment slot="head">
     {published.style && <style is:inline set:html={published.style}></style>}
   </Fragment>
