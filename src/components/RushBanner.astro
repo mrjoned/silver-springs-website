@@ -10,7 +10,7 @@
 </aside>
 </div>
 <script>
-import { activeEvents } from '../lib/active-events.js';
+import { activeEvents, splurgeArenaAt } from '../lib/active-events.js';
 import { countdown, rushAt } from '../lib/rush-schedule.js';
 
 type CalendarEvent = {
@@ -28,6 +28,7 @@ type BannerEvent = {
   href?: string;
   active: boolean;
   target: number;
+  arena?: { stage: 'next' | 'warning' | 'open'; target: number } | null;
 };
 
 // Announced times for the initial render and when the calendar is unavailable.
@@ -98,7 +99,8 @@ function renderEvents() {
     const end = Date.parse(scheduled.end);
     if (!Number.isFinite(start) || !(end > start && now < end)) return [];
     const active = now >= start;
-    return [{ id: event.id, title: event.title, href: event.href, active, target: active ? end : start }];
+    const arena = event.title === 'The Splurge' ? splurgeArenaAt(now, start, end) : null;
+    return [{ id: event.id, title: event.title, href: event.href, active, target: active ? end : start, arena }];
   });
 
   const hasUpcoming = specialEvents.some(event => !event.active);
@@ -142,6 +144,24 @@ function renderEvents() {
         timer.className = 'event-countdown';
         item.append(timer);
         timers.push({ node: timer, verb, target: event.target });
+      }
+      if (event.arena) {
+        const arena = document.createElement('div');
+        arena.className = 'arena-countdown';
+        const label = document.createElement('a');
+        label.href = '/content-overview/#sscc/heirlooms/splurge';
+        label.className = 'arena-countdown-label';
+        const { stage, target } = event.arena;
+        label.textContent = stage === 'open' ? '⚔ PvP arena open' :
+          stage === 'warning' ? '⚔ PvP arena announced' : '⚔ Next PvP arena';
+        const verb = stage === 'open' ? 'Closes' : stage === 'warning' ? 'Opens' : 'Announces';
+        const time = document.createElement('small');
+        time.textContent = verb + ' ' + localTime.format(new Date(target)) + ' · your local time';
+        const timer = document.createElement('span');
+        timer.className = 'event-countdown arena-timer';
+        timers.push({ node: timer, verb, target });
+        arena.append(label, time, timer);
+        item.append(arena);
       }
       eventList.append(item);
     }
@@ -201,6 +221,10 @@ document.addEventListener('visibilitychange', () => {
 .event-banner a:hover{text-decoration:underline}
 .event-banner :global(.active-event p a){color:inherit;font-size:inherit}
 .event-banner :global(.event-countdown){display:block;margin-top:5px;color:#a7e5c4;font-size:.9rem;font-variant-numeric:tabular-nums}
+.event-banner :global(.arena-countdown){border-left:2px solid #79c59b;margin:10px 0 4px;padding:3px 0 3px 12px;display:grid;gap:3px}
+.event-banner :global(.arena-countdown-label){color:#e0f3e7;font-size:.9rem;font-weight:700;text-decoration:none}
+.event-banner :global(.arena-countdown-label:hover){text-decoration:underline}
+.event-banner :global(.arena-timer){margin-top:0}
 @media(min-width:801px){.weekend-strip:has(.rush-banner:not([hidden])):has(.event-banner:not([hidden])){grid-template-columns:1fr 1fr}.weekend-strip:has(.event-banner:not([hidden])) .rush-banner{flex-direction:column;align-items:flex-start;justify-content:center}.weekend-strip:has(.event-banner:not([hidden])) .rush-right{text-align:left}}
 
 .rush-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px 26px;margin:0;min-width:0;border:1px solid #514357;border-radius:12px;background:#1b1724;color:#f7f4fa;box-sizing:border-box}

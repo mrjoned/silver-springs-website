@@ -10,6 +10,26 @@
     const featureSearch = $('#sscc-feature-search');
     const features = $$('[data-feature]');
     const nav = $('.sscc-navigation');
+    // The confirmed 2026 slots have explicit Central offsets. Show the same
+    // instants in the reader's local time, sorted by local time of day.
+    const arenaSchedule = $('[data-splurge-schedule]');
+    const arenaZone = $('[data-splurge-schedule-zone]');
+    if (arenaSchedule && arenaZone) {
+      const local = new Intl.DateTimeFormat(undefined, {hour:'numeric', minute:'2-digit'});
+      const zoneFormat = new Intl.DateTimeFormat(undefined, {timeZoneName:'short'});
+      const times = Array.from(arenaSchedule.querySelectorAll('time'))
+        .map(node => ({node, date:new Date(node.dateTime)}))
+        .filter(({date}) => Number.isFinite(date.getTime()))
+        .sort((a,b) => (a.date.getHours()*60+a.date.getMinutes()) - (b.date.getHours()*60+b.date.getMinutes()));
+      if (times.length === 6) {
+        const zone = zoneFormat.formatToParts(times[0].date).find(part => part.type === 'timeZoneName');
+        arenaZone.textContent = 'Your local time' + (zone ? ' (' + zone.value + ')' : '');
+        arenaSchedule.replaceChildren(...times.flatMap(({node,date},i) => {
+          node.textContent = local.format(date);
+          return i ? [document.createTextNode(' · '), node] : [node];
+        }));
+      }
+    }
     const originalTitle = document.title;
     let current = '', toastTimer;
     function headerOffset() {
