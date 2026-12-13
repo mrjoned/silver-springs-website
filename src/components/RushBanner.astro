@@ -241,6 +241,8 @@ document.addEventListener('visibilitychange', () => {
 </script>
 <style>
 .weekend-strip{display:grid;gap:16px;margin-top:22px}
+/* The quick links used to overlap the hero; keep them clear of the event row. */
+:global(.weekend-strip ~ .quick){margin-top:16px}
 .event-banner{padding:18px 22px 26px;border:1px solid #4d6259;border-radius:12px;background:#16231e;color:#f7f4fa;min-width:0}
 .event-banner[hidden],.rush-banner[hidden]{display:none}
 .event-banner strong{font-size:1.05rem}
