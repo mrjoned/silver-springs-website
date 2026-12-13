@@ -22,7 +22,7 @@ export function activeEvents(events, now = Date.now(), zone = 'America/Chicago')
 
  
 // The confirmed December 2026 Splurge rotation: 9 PM, 1 AM, 5 AM, 9 AM, 1 PM, 5 PM CST.
-// A rotation starts the travel window; the arena opens 5 minutes later for 10 minutes.
+// A rotation starts the travel window; the arena opens 2 minutes later for 10 minutes.
 /** @returns {{stage: 'next' | 'warning' | 'open', target: number} | null} */
 export function splurgeArenaAt(now, start, end) {
   const anchor = Date.parse('2026-12-12T21:00:00-06:00');
@@ -30,8 +30,8 @@ export function splurgeArenaAt(now, start, end) {
   if (![now, start, end].every(Number.isFinite) || now < start || now >= end) return null;
   const cycle = anchor + Math.floor((now - anchor) / interval) * interval;
   if (cycle >= Math.max(anchor, start)) {
-    const opens = cycle + 5 * minute;
-    const closes = Math.min(cycle + 15 * minute, end);
+    const opens = cycle + 2 * minute;
+    const closes = Math.min(opens + 10 * minute, end);
     if (now < opens) return { stage: 'warning', target: Math.min(opens, end) };
     if (now < closes) return { stage: 'open', target: closes };
   }
