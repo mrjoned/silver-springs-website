@@ -30,3 +30,22 @@ const { post, older, newer } = Astro.props;
     </div>
   </main>
 </SiteLayout>
+
+<script>
+  // Only time elements explicitly marked by an announcement are localized.
+  const localClocks = document.querySelectorAll<HTMLTimeElement>('.post-body time[data-local-clock]');
+  if (localClocks.length) {
+    const local = new Intl.DateTimeFormat(undefined, {hour: 'numeric', minute: '2-digit'});
+    const zoneFormat = new Intl.DateTimeFormat(undefined, {timeZoneName: 'short'});
+    let zone = '';
+    localClocks.forEach(clock => {
+      const instant = new Date(clock.dateTime);
+      if (!Number.isFinite(instant.getTime())) return;
+      clock.textContent = local.format(instant);
+      zone ||= zoneFormat.formatToParts(instant).find(part => part.type === 'timeZoneName')?.value || '';
+    });
+    document.querySelectorAll('.post-body [data-local-clock-zone]').forEach(label => {
+      label.textContent = 'shown in your local time' + (zone ? ' (' + zone + ')' : '');
+    });
+  }
+</script>

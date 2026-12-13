@@ -1,12 +1,24 @@
 <div class="wrap weekend-strip">
-<aside class="rush-banner" aria-label="Rush Weekend">
-  <div class="rush-info"><span class="rush-dot" aria-hidden="true"></span><div><strong data-rush-title>Rush Weekends</strong><p data-rush-date>Every Saturday at 2 AM through Monday at 1:59 AM Central time.</p></div></div>
-  <div class="rush-right"><span data-rush-countdown></span><a href="/content-overview/#sscc/vanilla/events">About Rush Weekends →</a></div>
+<aside class="splurge-banner" aria-labelledby="homepage-splurge-heading" hidden>
+  <div class="splurge-intro">
+    <small data-splurge-status>End-of-map event</small>
+    <strong id="homepage-splurge-heading">The Splurge</strong>
+    <div class="splurge-links"><a href="/content-overview/#sscc/heirlooms/splurge">Splurge guide →</a><a href="/changelog-and-faq/thesplurge2026begins/">Latest announcement →</a></div>
+  </div>
+  <div class="splurge-clock"><strong data-splurge-countdown></strong><small data-splurge-date></small></div>
+  <div class="splurge-arena" data-splurge-arena hidden>
+    <a class="arena-countdown-label" data-arena-title href="/content-overview/#sscc/heirlooms/splurge">⚔ Next PvP arena</a>
+    <strong data-arena-countdown></strong><small data-arena-date></small>
+  </div>
 </aside>
 <aside class="event-banner" aria-labelledby="homepage-events-heading" hidden>
   <strong id="homepage-events-heading">Happening now</strong>
   <div data-active-events></div>
   <a href="/calendar/">View event calendar →</a>
+</aside>
+<aside class="rush-banner" aria-label="Rush Weekend">
+  <div class="rush-info"><span class="rush-dot" aria-hidden="true"></span><div><strong data-rush-title>Rush Weekends</strong><p data-rush-date>Every Saturday at 2 AM through Monday at 1:59 AM Central time.</p></div></div>
+  <div class="rush-right"><span data-rush-countdown></span><a href="/content-overview/#sscc/vanilla/events">About Rush Weekends →</a></div>
 </aside>
 </div>
 <script>
@@ -64,11 +76,20 @@ const rushTimer = rushPanel.querySelector<HTMLElement>('[data-rush-countdown]')!
 const eventPanel = document.querySelector<HTMLElement>('.event-banner')!;
 const eventHeading = document.querySelector<HTMLElement>('#homepage-events-heading')!;
 const eventList = document.querySelector<HTMLElement>('[data-active-events]')!;
+const splurgePanel = document.querySelector<HTMLElement>('.splurge-banner')!;
+const splurgeStatus = splurgePanel.querySelector<HTMLElement>('[data-splurge-status]')!;
+const splurgeTimer = splurgePanel.querySelector<HTMLElement>('[data-splurge-countdown]')!;
+const splurgeDate = splurgePanel.querySelector<HTMLElement>('[data-splurge-date]')!;
+const arenaPanel = splurgePanel.querySelector<HTMLElement>('[data-splurge-arena]')!;
+const arenaTitle = arenaPanel.querySelector<HTMLElement>('[data-arena-title]')!;
+const arenaTimer = arenaPanel.querySelector<HTMLElement>('[data-arena-countdown]')!;
+const arenaDate = arenaPanel.querySelector<HTMLElement>('[data-arena-date]')!;
 
 let calendar: CalendarEvent[] | null = null;
 let zone = 'America/Chicago';
 let lastSignature = '';
 let lastRush = '';
+let lastSplurge = '';
 let lastFetch = 0;
 let busy = false;
 let timers: { node: HTMLElement; verb: string; target: number }[] = [];
@@ -89,6 +110,29 @@ function updateRush(now: number, hidden: boolean) {
   rushTimer.textContent = verb + ' in ' + countdown(rush.target - now);
 }
 
+function renderSplurge(event: BannerEvent | undefined, now: number) {
+  splurgePanel.hidden = !event;
+  if (!event) { lastSplurge = ''; return; }
+  const verb = event.active ? 'Ends' : 'Starts';
+  const arena = event.arena;
+  const arenaVerb = arena?.stage === 'open' ? 'Closes' : arena?.stage === 'warning' ? 'Opens' : 'Announces';
+  const signature = JSON.stringify(event);
+  if (signature !== lastSplurge) {
+    lastSplurge = signature;
+    splurgePanel.classList.toggle('is-active', event.active);
+    splurgeStatus.textContent = event.active ? '● Happening now' : 'Upcoming event';
+    splurgeDate.textContent = verb + ' ' + localTime.format(new Date(event.target)) + ' · your local time';
+    arenaPanel.hidden = !arena;
+    if (arena) {
+      arenaTitle.textContent = arena.stage === 'open' ? '⚔ PvP arena open' :
+        arena.stage === 'warning' ? '⚔ PvP arena announced' : '⚔ Next PvP arena';
+      arenaDate.textContent = arenaVerb + ' ' + localTime.format(new Date(arena.target)) + ' · your local time';
+    }
+  }
+  splurgeTimer.textContent = verb + ' in ' + countdown(event.target - now);
+  if (arena) arenaTimer.textContent = arenaVerb + ' in ' + countdown(arena.target - now);
+}
+
 function renderEvents() {
   const now = Date.now();
   const specialEvents: BannerEvent[] = featured.flatMap(event => {
@@ -103,10 +147,13 @@ function renderEvents() {
     return [{ id: event.id, title: event.title, href: event.href, active, target: active ? end : start, arena }];
   });
 
+  const splurge = specialEvents.find(event => event.id === featured[0].id);
+  renderSplurge(splurge, now);
+  // Keep Rush visible next to UHC during the Splurge (and whenever Rush is active).
   const hasUpcoming = specialEvents.some(event => !event.active);
-  updateRush(now, hasUpcoming);
+  updateRush(now, hasUpcoming && !splurge?.active && !rushAt(now).active);
   const events: BannerEvent[] = [
-    ...specialEvents,
+    ...specialEvents.filter(event => event.id !== featured[0].id),
     ...activeEvents(calendar ?? [], now, zone)
       .filter(event => !featuredIds.has(event.id))
       .map(event => ({ id: event.id, title: event.title, active: true, target: event.endMs })),
@@ -117,7 +164,8 @@ function renderEvents() {
   if (signature !== lastSignature) {
     lastSignature = signature;
     const hasActive = events.some(event => event.active);
-    eventHeading.textContent = hasUpcoming ? (hasActive ? 'Events' : 'Upcoming events') : 'Happening now';
+    const hasUpcomingOthers = events.some(event => !event.active);
+    eventHeading.textContent = hasUpcomingOthers ? (hasActive ? 'Events' : 'Upcoming events') : 'Happening now';
 
     timers = [];
     eventList.replaceChildren();
@@ -144,24 +192,6 @@ function renderEvents() {
         timer.className = 'event-countdown';
         item.append(timer);
         timers.push({ node: timer, verb, target: event.target });
-      }
-      if (event.arena) {
-        const arena = document.createElement('div');
-        arena.className = 'arena-countdown';
-        const label = document.createElement('a');
-        label.href = '/content-overview/#sscc/heirlooms/splurge';
-        label.className = 'arena-countdown-label';
-        const { stage, target } = event.arena;
-        label.textContent = stage === 'open' ? '⚔ PvP arena open' :
-          stage === 'warning' ? '⚔ PvP arena announced' : '⚔ Next PvP arena';
-        const verb = stage === 'open' ? 'Closes' : stage === 'warning' ? 'Opens' : 'Announces';
-        const time = document.createElement('small');
-        time.textContent = verb + ' ' + localTime.format(new Date(target)) + ' · your local time';
-        const timer = document.createElement('span');
-        timer.className = 'event-countdown arena-timer';
-        timers.push({ node: timer, verb, target });
-        arena.append(label, time, timer);
-        item.append(arena);
       }
       eventList.append(item);
     }
@@ -221,10 +251,20 @@ document.addEventListener('visibilitychange', () => {
 .event-banner a:hover{text-decoration:underline}
 .event-banner :global(.active-event p a){color:inherit;font-size:inherit}
 .event-banner :global(.event-countdown){display:block;margin-top:5px;color:#a7e5c4;font-size:.9rem;font-variant-numeric:tabular-nums}
-.event-banner :global(.arena-countdown){border-left:2px solid #79c59b;margin:10px 0 4px;padding:3px 0 3px 12px;display:grid;gap:3px}
-.event-banner :global(.arena-countdown-label){color:#e0f3e7;font-size:.9rem;font-weight:700;text-decoration:none}
-.event-banner :global(.arena-countdown-label:hover){text-decoration:underline}
-.event-banner :global(.arena-timer){margin-top:0}
+.splurge-banner{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px;padding:21px 24px;border:1px solid #647a56;border-radius:12px;background:linear-gradient(110deg,#242d1d,#162821 60%,#1b251c);color:#f7f4fa;min-width:0;grid-column:1/-1}
+.splurge-banner[hidden],.splurge-arena[hidden]{display:none}
+.splurge-banner:not(:has(.splurge-arena:not([hidden]))){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.splurge-intro,.splurge-clock,.splurge-arena{display:flex;flex-direction:column;gap:5px;min-width:0}
+.splurge-intro small{font-size:.77rem;text-transform:uppercase;letter-spacing:.07em;color:#b7d2a1;font-weight:700}
+.splurge-intro strong{font-size:1.35rem;color:#f8efc8;line-height:1.2}
+.splurge-links{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:3px}
+.splurge-banner a{color:#a7e5c4;text-decoration:none;font-size:.82rem}
+.splurge-banner a:hover{text-decoration:underline}
+.splurge-clock,.splurge-arena{border-left:1px solid #52664f;padding-left:20px}
+.splurge-clock strong,.splurge-arena strong{color:#f6e5aa;font-size:1.05rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.splurge-banner .arena-countdown-label{color:#cceacf;font-size:.85rem;font-weight:700}
+.splurge-clock small,.splurge-arena small{color:#c8d0cb;font-size:.8rem;overflow-wrap:anywhere}
+@media(max-width:800px){.splurge-banner,.splurge-banner:not(:has(.splurge-arena:not([hidden]))){grid-template-columns:1fr;gap:13px;padding:17px 19px}.splurge-clock,.splurge-arena{border-left:0;border-top:1px solid #52664f;padding:12px 0 0}}
 @media(min-width:801px){.weekend-strip:has(.rush-banner:not([hidden])):has(.event-banner:not([hidden])){grid-template-columns:1fr 1fr}.weekend-strip:has(.event-banner:not([hidden])) .rush-banner{flex-direction:column;align-items:flex-start;justify-content:center}.weekend-strip:has(.event-banner:not([hidden])) .rush-right{text-align:left}}
 
 .rush-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px 26px;margin:0;min-width:0;border:1px solid #514357;border-radius:12px;background:#1b1724;color:#f7f4fa;box-sizing:border-box}
