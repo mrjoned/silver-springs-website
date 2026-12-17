@@ -3,7 +3,15 @@ export function validateBuild(data){
   if(data?.version!==1||!Array.isArray(data.items)||!data.items.length||data.items.length>30)throw Error('Choose between 1 and 30 equipment pieces.');
   return {version:1,items:data.items.map(item=>{
     if(typeof item.type!=='string'||item.type.length>80||!Array.isArray(item.enchants)||item.enchants.length>60)throw Error('Invalid equipment.');
-    const enchants=item.enchants.map(e=>{if(typeof e.name!=='string'||e.name.length>150||!Number.isInteger(e.level)||e.level<1||e.level>100)throw Error('Invalid enchantment.');return {name:e.name,level:e.level};});
+    const enchants=item.enchants.map(e=>{
+      if(!e||typeof e.name!=='string'||e.name.length>150||!Number.isInteger(e.level)||e.level<1||e.level>100)throw Error('Invalid enchantment.');
+      const enchantment={name:e.name,level:e.level};
+      if(e.name==='Paradigm of Envy'&&e.envyTarget!==undefined){
+        if(typeof e.envyTarget!=='string'||e.envyTarget.length>150)throw Error('Invalid Envy target.');
+        if(e.envyTarget)enchantment.envyTarget=e.envyTarget;
+      }
+      return enchantment;
+    });
     const gems=item.gems??[];if(!Array.isArray(gems)||gems.length>4||gems.some(g=>typeof g!=='string'||g.length>80))throw Error('Invalid gems.');
     const result={type:item.type,enchants,gems};
     for(const key of ['armorBase','toughnessBase','preservation','fortitude']){const value=item[key]??'';if(value!==''&&(typeof value!=='number'||!Number.isFinite(value)||value<0||value>100))throw Error('Invalid armor values.');result[key]=value;}

@@ -253,6 +253,28 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
   };
   const getEnchantments = type => DATA.enchantments.filter(e => e.items.includes(type) && e.costMode !== 'unknown').sort((a,b)=>a.name.localeCompare(b.name));
   const enchantByName = new Map(DATA.enchantments.map(e => [e.name.toLowerCase(), e]));
+  const envyName = 'Paradigm of Envy';
+  function envyTargetCategory(items) {
+    const wearsMars = items.some(item => item.type === 'Boots' &&
+      item.enchants.some(entry => entry.name === 'Aphelion of Mars'));
+    return wearsMars ? 'Avatar' : 'Paradigm';
+  }
+  function envyTargets(category) {
+    return DATA.enchantments.filter(e => e.name !== envyName && categoryName(e) === category)
+      .map(e => e.name).sort((a,b) => a.localeCompare(b));
+  }
+  function clearUnavailableEnvyTargets(items, targets = envyTargets(envyTargetCategory(items))) {
+    const removed = [];
+    for (const item of items) {
+      for (const entry of item.enchants) {
+        if (entry.envyTarget && !targets.includes(entry.envyTarget)) {
+          removed.push(entry.envyTarget);
+          delete entry.envyTarget;
+        }
+      }
+    }
+    return removed;
+  }
   const groupConflict = (rule, other) => {
     const match = /^other\s+(.+)$/i.exec(rule.trim());
     if (!match) return false;
@@ -446,6 +468,9 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
   document.addEventListener('click',ev=>{if(!ev.target.closest('.rcp-custom'))root.querySelectorAll('.rcp-menu').forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute('aria-expanded','false');});});
 
   function render() {
+    const envyCategory = envyTargetCategory(state.items);
+    const targets = envyTargets(envyCategory);
+    clearUnavailableEnvyTargets(state.items, targets);
     const equipmentSelect = $('rcp-new-type');
     const previousEquipment = equipmentSelect.value;
     equipmentSelect.innerHTML = '<option value="">Choose equipment…</option>' + makeEquipmentOptions(DATA.items, previousEquipment);
@@ -464,11 +489,17 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
           const costLabel = e && e.costMode === 'free' ? 'No rune cost' : 'Rune cost';
           const levelControl = !e ? '' : isLevelled(e) ? `<div class="rcp-field"><label>Level</label><select data-action="level" data-item="${item.id}" data-index="${j}">${makeOptions(levels,entry.level)}</select></div>` : (hasFixedRomanLevel(e) || e.source === "Mythical") ? `<div class="rcp-field"><label>Level</label><div class="rcp-small" style="padding:10px 0">${hasFixedRomanLevel(e) ? "Upgrade to " + esc(e.name.match(/([IVXLCDM]+)$/)[1]) : "Standalone"}</div></div>` : `<div class="rcp-field"><label>Level</label><div class="rcp-small" style="padding:10px 0">Level I</div></div>`;
           const descriptionId = `rcp-desc-${item.id}-${j}`;
+          const envyId = `rcp-envy-${item.id}-${j}`;
+          const envyControl = entry.name === envyName ? `<div class="rcp-change-panel">
+            <label for="${envyId}">Envied ${envyCategory}</label>
+            <select id="${envyId}" data-action="envy-target" data-item="${item.id}" data-index="${j}">${makeOptions(targets,entry.envyTarget,envyCategory === 'Avatar' ? 'Choose an Avatar…' : 'Choose a Paradigm…')}</select>
+            <p class="rcp-small">${envyCategory === 'Avatar' ? 'Aphelion of Mars switches Envy to Avatars.' : 'Choose the Paradigm whose positive effects you plan to borrow.'} Add the donor item separately to plan its rune recipe.</p>
+          </div>` : '';
           return `<div class="rcp-enchant-wrap"><div class="rcp-enchant-row">
             <div class="rcp-field"><label>Enchantment</label><div class="rcp-select-with-info"><select data-action="enchant" data-item="${item.id}" data-index="${j}">${makeEnchantOptions(suggestions(item,j),entry.name)}</select>${e ? `<button type="button" class="rcp-info-toggle" data-action="toggle-description" data-item="${item.id}" data-index="${j}" aria-label="${entry.showDescription ? 'Hide' : 'Show'} description for ${esc(e.name)}" title="${entry.showDescription ? 'Hide' : 'Show'} enchantment description" aria-expanded="${!!entry.showDescription}" aria-controls="${descriptionId}">ⓘ</button>` : ''}</div>${e ? `<div class="rcp-small">Category: ${esc(categoryName(e))} · ${esc(costLabel)}</div>` : `<div class="rcp-small">Choose an enchantment to see its category and rune cost.</div>`}</div>
             ${levelControl}
             <button type="button" class="rcp-remove" aria-label="Remove enchantment" title="Remove enchantment" data-action="remove-enchant" data-item="${item.id}" data-index="${j}">×</button>
-          </div>${e && entry.showDescription ? `<div class="rcp-description" id="${descriptionId}" role="region" aria-label="Description of ${esc(e.name)}"><div class="rcp-description-title">${esc(e.name)} — Description</div><div class="rcp-description-body sss-richtext">${formatDescription(e.description,e)}</div>${incompatibilityMarkup(e)}</div>` : ''}</div>`;
+          </div>${envyControl}${e && entry.showDescription ? `<div class="rcp-description" id="${descriptionId}" role="region" aria-label="Description of ${esc(e.name)}"><div class="rcp-description-title">${esc(e.name)} — Description</div><div class="rcp-description-body sss-richtext">${formatDescription(e.description,e)}</div>${incompatibilityMarkup(e)}</div>` : ''}</div>`;
         }).join('');
         return `<article class="rcp-item">
           <div class="rcp-item-head"><h3>${esc(item.type)}</h3><div class="rcp-head-actions"><button type="button" class="rcp-button secondary" data-action="toggle-type" data-item="${item.id}" aria-expanded="${!!item.editingType}">${item.editingType ? 'Cancel' : 'Change'}</button><button type="button" class="rcp-button danger" data-action="remove-item" data-item="${item.id}">Remove</button></div></div>
@@ -498,7 +529,8 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
       const enchants=item.enchants.map(entry=>({entry,e:DATA.enchantments.find(e=>e.name===entry.name)})).filter(x=>x.e);
       return `<article class="rcp-review-gear"><h4>${esc(item.type)}</h4>${enchants.length?enchants.map(({entry,e})=>{
         const suffix=hasFixedRomanLevel(e)||e.source==='Mythical'?'':` ${entry.level>1?'Level '+entry.level:'Level I'}`;
-        return `<div class="rcp-review-enchant"><div class="rcp-review-enchant-title">${esc(e.name)}${esc(suffix)}</div><div class="rcp-small">${esc(categoryName(e))} · ${e.costMode==='free'?'No rune cost':'Runecrafted'}</div><div class="rcp-review-description sss-richtext">${formatDescription(e.description,e)}</div>${incompatibilityMarkup(e)}</div>`;
+        const target = entry.envyTarget ? `<p class="rcp-small"><strong>Envy target</strong> · ${esc(entry.envyTarget)}</p>` : '';
+        return `<div class="rcp-review-enchant"><div class="rcp-review-enchant-title">${esc(e.name)}${esc(suffix)}</div><div class="rcp-small">${esc(categoryName(e))} · ${e.costMode==='free'?'No rune cost':'Runecrafted'}</div>${target}<div class="rcp-review-description sss-richtext">${formatDescription(e.description,e)}</div>${incompatibilityMarkup(e)}</div>`;
       }).join(''):'<p class="rcp-muted">No enchantments selected for this equipment.</p>'}${hasGemSockets(item)?gemSummary([item],'Planned Gems'):''}</article>`;
     }).join('');
     const totals=buildRuneTotals();
@@ -553,7 +585,16 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
       item[action]=Math.max(0,Math.min(armorRoom(item,action),Math.floor(Number(el.value)||0)));item.armorGemsOpen=true;render();
     } else if (action==='enchant') {
       const entry=item.enchants[Number(el.dataset.index)];
-      if (entry && (el.value === '' || suggestions(item,Number(el.dataset.index)).some(e=>e.name===el.value))) { entry.name=el.value; entry.level=1; entry.showDescription=false; render(); }
+      if (entry && el.value !== entry.name && (el.value === '' || suggestions(item,Number(el.dataset.index)).some(e=>e.name===el.value))) {
+        entry.name=el.value; entry.level=1; entry.showDescription=false; delete entry.envyTarget; render();
+      }
+    } else if (action==='envy-target') {
+      const entry=item.enchants[Number(el.dataset.index)];
+      if (entry?.name===envyName && (el.value === '' || envyTargets(envyTargetCategory(state.items)).includes(el.value))) {
+        if (el.value) entry.envyTarget=el.value;
+        else delete entry.envyTarget;
+        render();
+      }
     } else if (action==='level') {
       const entry=item.enchants[Number(el.dataset.index)];
       if (entry) { entry.level=Number(el.value); render(); }
@@ -597,7 +638,14 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
   }
   const savedKey='sss-planner-builds-v1';
   const notice=message=>$('rcp-build-status').textContent=message;
-  function snapshot(){return {version:1,items:state.items.map(({type,enchants,gems,armorBase,toughnessBase,preservation,fortitude})=>({type,enchants:enchants.map(({name,level})=>({name,level})),gems,armorBase,toughnessBase,preservation,fortitude}))};}
+  function snapshot(){
+    const items=state.items.map(({type,enchants,gems,armorBase,toughnessBase,preservation,fortitude})=>({
+      type,
+      enchants:enchants.map(({name,level,envyTarget})=>({name,level,...(envyTarget?{envyTarget}:{})})),
+      gems,armorBase,toughnessBase,preservation,fortitude,
+    }));
+    return {version:1,items};
+  }
   function readSaves(){const records=JSON.parse(localStorage.getItem(savedKey)||'[]');if(!Array.isArray(records))throw Error('Saved builds could not be read.');return records;}
   function writeSaves(records){localStorage.setItem(savedKey,JSON.stringify(records));}
   function loadBuild(build){
@@ -614,7 +662,12 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
         if(item.enchants.some(other=>namesConflict(e,DATA.enchantments.find(x=>x.name===other.name)))){warnings.push(`${entry.name}: conflicts with another enchantment.`);continue;}
         const level=Math.max(1,Math.min(maxFor(e),Math.floor(Number(entry.level)||1)));
         if(level!==entry.level)warnings.push(`${entry.name}: level adjusted to ${level}.`);
-        item.enchants.push({name:e.name,level,showDescription:false});
+        const planned={name:e.name,level,showDescription:false};
+        if(e.name===envyName && entry.envyTarget){
+          if(typeof entry.envyTarget==='string')planned.envyTarget=entry.envyTarget;
+          else warnings.push('Skipped an invalid Envy target.');
+        }
+        item.enchants.push(planned);
       }
       if(hasGemSockets(item)){
         item.gems=Array.from({length:4},(_,i)=>{const gem=row.gems?.[i]||'';if(gem&&!STAT_GEMS.some(g=>g.name===gem)){warnings.push(`Skipped unknown gem: ${gem}.`);return '';}return gem;});
@@ -623,6 +676,7 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
       }
       items.push(item);
     }
+    for(const target of clearUnavailableEnvyTargets(items))warnings.push(`${target}: unavailable Envy target for this build.`);
     if(state.items.length&&!confirm('Replace the current build? Save it first if you want to keep it.'))return false;
     state.items=items;state.nextId=items.length+1;render();notice(warnings.length?'Build loaded with changes: '+warnings.join(' '):'Build loaded.');return true;
   }
