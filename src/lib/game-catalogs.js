@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { createContext, runInContext } from 'node:vm';
 
 export const RUNE_NAMES = ['Aegis','Arcanum','Chills','Cinders','Echoes','Gusts','Kinesis','Moments','Mortus','Opulence','Sparks','Stones','Tides','Vitality','Void'];
 export const SOURCES = ['Runecrafted','Mythical','Enhanced Vanilla','Vanilla','Curse','Projects'];
@@ -24,6 +25,28 @@ function publishedEntries(rows,folder) {
     assert(text(e.description),e.name+' needs a description');
   }
   return rows;
+}
+function validateEffects(entry) {
+  entry.effects ??= [];
+  assert(Array.isArray(entry.effects),entry.name+' has an invalid effects list');
+  const keys=new Set();
+  for(const effect of entry.effects){
+    assert(effect && /^[a-z][a-z0-9-]*$/.test(effect.key) && !keys.has(effect.key),entry.name+' needs unique effect keys');
+    keys.add(effect.key);
+    effect.label ??= '';
+    effect.explanation ??= '';
+    effect.levels ??= [];
+    assert(text(effect.label),entry.name+' effect has an invalid label');
+    assert(text(effect.explanation),entry.name+' tooltip has an invalid explanation');
+    assert(Array.isArray(effect.levels),entry.name+' tooltip has invalid level values');
+    assert(effect.explanation.trim()||effect.levels.length>0,entry.name+' tooltip '+effect.key+' needs an explanation or level values');
+    const levels=new Set();
+    for(const row of effect.levels){
+      assert(row && Number.isInteger(row.level)&&row.level>=1&&row.level<=(entry.maxLevel||10)&&!levels.has(row.level),entry.name+' effect has invalid or repeated levels');
+      levels.add(row.level);
+      assert(text(row.value)&&row.value.trim(),entry.name+' effect needs a value');
+    }
+  }
 }
 export function parseCost(cost) {
   return cost.replace(/\s*\(Per Piece\)/i,'').replace(/Badges of Valor/gi,'Valor Badges').split(/\s*\+\s*/).map(part=>{
@@ -65,26 +88,7 @@ export function makeGameCatalogs(enchantmentRows,valorRows,glossaryRows=[]) {
     for(let i=1;i<=5;i++) assert(e['rune'+i]===''||RUNE_NAMES.includes(e['rune'+i]),e.name+' has an invalid rune '+i);
     if(e.costRule!=='free')for(let i=1;i<=5;i++)assert(e['rune'+i],e.name+' needs all five recipe runes');
   }
-  for(const e of enchantments){
-    e.effects ??= [];
-    assert(Array.isArray(e.effects),e.name+' has an invalid effects list');
-    const keys=new Set();
-    for(const effect of e.effects){
-      assert(effect && /^[a-z][a-z0-9-]*$/.test(effect.key) && !keys.has(effect.key),e.name+' needs unique effect keys');keys.add(effect.key);
-      effect.label ??= '';
-      assert(text(effect.label),e.name+' effect has an invalid label');
-      effect.explanation ??= '';
-      effect.levels ??= [];
-      assert(text(effect.explanation),e.name+' tooltip has an invalid explanation');
-      assert(Array.isArray(effect.levels),e.name+' tooltip has invalid level values');
-      assert(effect.explanation.trim()||effect.levels.length>0,e.name+' tooltip '+effect.key+' needs an explanation or level values');
-      const levels=new Set();
-      for(const row of effect.levels){
-        assert(Number.isInteger(row.level)&&row.level>=1&&row.level<=(e.maxLevel||10)&&!levels.has(row.level),e.name+' effect has invalid or repeated levels');levels.add(row.level);
-        assert(text(row.value)&&row.value.trim(),e.name+' effect needs a value');
-      }
-    }
-  }
+  for(const e of enchantments)validateEffects(e);
   enchantments.sort((a,b)=>a.name.localeCompare(b.name,'en'));
   const valor=publishedEntries(valorRows,'valor-items');
   const enchantmentIds=new Set(enchantments.map(e=>e.id));
@@ -100,10 +104,12 @@ export function makeGameCatalogs(enchantmentRows,valorRows,glossaryRows=[]) {
     assert(Array.isArray(e.relatedEnchantments)&&e.relatedEnchantments.every(id=>enchantmentIds.has(id)),e.name+' links a missing or draft enchantment');
     if(e.category==='Additional Charms')assert(e.shop==='reference',e.name+' is an Additional Charm and must stay reference-only');
     if(e.shop!=='reference')parseCost(e.cost);
+    validateEffects(e);
   }
   valor.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name,'en'));
   return { enchantments, valor, glossary };
 }
+const tooltipGlossary = catalog => (catalog.glossary||[]).map(({glossaryDescription,...term})=>term);
 export function enchantmentData(catalog=loadGameCatalogs()) {
   const enchantments=catalog.enchantments.map(e=>({
     id:e.id,name:e.name,effects:e.effects||[],runes:[1,2,3,4,5].map(i=>e['rune'+i]).filter(Boolean),items:e.items,maxLevel:e.maxLevel,
@@ -126,35 +132,57 @@ export function enchantmentData(catalog=loadGameCatalogs()) {
     }
     e.incompatible=[...new Set(e.incompatible.filter(name=>name!==e.name))];
   }
-  const glossary=(catalog.glossary||[]).map(({glossaryDescription,...term})=>term);
+  const glossary=tooltipGlossary(catalog);
   return {enchantments,glossary,items:[...new Set(enchantments.flatMap(e=>e.items))].sort(),_dataSource:'repository'};
 }
 export function valorData(catalog=loadGameCatalogs()) {
-  return catalog.valor.map(e=>({Id:e.id,Name:e.name,Category:e.category,Description:e.description,Cost:e.cost,'Skill Requirements':e.skillRequirements,'Acquisition (Non-Purchaseable)':e.acquisition,Shop:e.shop,RelatedEnchantments:e.relatedEnchantments.map(id=>catalog.enchantments.find(e=>e.id===id).name)}));
+  return catalog.valor.map(e=>({Id:e.id,Name:e.name,Category:e.category,Description:e.description,Effects:e.effects||[],Cost:e.cost,'Skill Requirements':e.skillRequirements,'Acquisition (Non-Purchaseable)':e.acquisition,Shop:e.shop,RelatedEnchantments:e.relatedEnchantments.map(id=>catalog.enchantments.find(e=>e.id===id).name)}));
 }
 // JSON is embedded inside script elements; user-authored text must never close the script.
 export const scriptJSON = value => JSON.stringify(value).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+export function versionedAsset(path) {
+  const version=createHash('sha256').update(readFileSync(new URL('public'+path,root))).digest('hex').slice(0,12);
+  return path+'?v='+version;
+}
+const versionDescriptionAssets = html => html.replace(
+  /(src|href)="(\/assets\/(?:description-format\.(?:js|css)|hub-data\.js))"/g,
+  (_,attr,path)=>attr+'="'+versionedAsset(path)+'"',
+);
 export function renderTool(name,catalog=loadGameCatalogs(),template) {
   assert(/^hub_(build_planner|comparison|encyclopedia|equipment_guide|rune_calculator)\.html$/.test(name),'unknown Hub tool');
-  return (template??readFileSync(new URL('src/catalog-templates/'+name,root),'utf8')).replace('__SSS_ENCHANTMENT_DATA__',()=>scriptJSON(enchantmentData(catalog)))
-    .replace(/(src|href)="(\/assets\/(?:description-format\.(?:js|css)|hub-data\.js))"/g,(_,attr,path)=>{
-      const version=createHash('sha256').update(readFileSync(new URL('public'+path,root))).digest('hex').slice(0,12);
-      return attr+'="'+path+'?v='+version+'"';
-    });
+  const html=template??readFileSync(new URL('src/catalog-templates/'+name,root),'utf8');
+  return versionDescriptionAssets(html.replace('__SSS_ENCHANTMENT_DATA__',()=>scriptJSON(enchantmentData(catalog))));
 }
 export function renderValorShop(catalog=loadGameCatalogs(),template,legacyIds) {
   const legacy=legacyIds??JSON.parse(readFileSync(new URL('src/catalog-templates/valor-legacy-ids.json',root),'utf8'));
-  return (template??readFileSync(new URL('src/catalog-templates/valor-shop.html',root),'utf8')).replace('__SSS_VALOR_DATA__',()=>scriptJSON(valorData(catalog).filter(item=>item.Shop!=='reference'))).replace('__SSS_LEGACY_IDS__',()=>scriptJSON(legacy));
+  const html=template??readFileSync(new URL('src/catalog-templates/valor-shop.html',root),'utf8');
+  return versionDescriptionAssets(html
+    .replace('__SSS_VALOR_DATA__',()=>scriptJSON(valorData(catalog).filter(item=>item.Shop!=='reference')))
+    .replace('__SSS_LEGACY_IDS__',()=>scriptJSON(legacy))
+    .replace('__SSS_VALOR_GLOSSARY__',()=>scriptJSON(tooltipGlossary(catalog))));
 }
 
 const escapeHTML = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const paragraphs = value => escapeHTML(value).replace(/\n/g,'<br>');
+let formatGuideDescription;
+function renderGuideDescription(entry,glossary) {
+  if(!formatGuideDescription){
+    const context=createContext({URL});
+    runInContext('globalThis.window=globalThis',context);
+    for(const asset of ['vendor/marked-17.0.5.umd.js','assets/description-format.js']){
+      runInContext(readFileSync(new URL('public/'+asset,root),'utf8'),context);
+    }
+    formatGuideDescription=context.SSSDescriptions.format;
+  }
+  return '<div class="sss-richtext">'+formatGuideDescription(entry.description,entry,glossary)+'</div>';
+}
 export function renderOverview(content,catalog=loadGameCatalogs()) {
   const count=category=>catalog.valor.filter(e=>e.category===category).length;
   const source=name=>catalog.enchantments.filter(e=>e.source===name).length;
   const reference=catalog.valor.filter(e=>e.category==='Additional Charms');
   const services=catalog.valor.filter(e=>e.category==='Service');
   const artifacts=catalog.valor.filter(e=>e.category==='Artifact');
+  const glossary=tooltipGlossary(catalog);
+  const description=e=>renderGuideDescription(e,glossary);
   const prices=shop=>catalog.valor.filter(e=>e.shop===shop).map(e=>escapeHTML(e.name)+' — '+escapeHTML(e.cost)).join('; ')||'See the catalog for current availability.';
   const tokens={
     RUNECRAFTED_COUNT:source('Runecrafted'),MYTHICAL_COUNT:source('Mythical'),VALOR_COUNT:catalog.valor.length,
@@ -163,9 +191,9 @@ export function renderOverview(content,catalog=loadGameCatalogs()) {
     PURCHASE_COUNT:catalog.valor.filter(e=>e.shop!=='reference').length,
     BOARDWALK_PRICES:prices('boardwalk'),VILLAGE_PRICES:prices('village'),
     ARTIFACT_ROWS:artifacts.map(e=>'<tr><th scope="row">'+escapeHTML(e.name)+'</th><td>'+escapeHTML(e.cost)+'</td></tr>').join(''),
-    SERVICE_CARDS:services.map(e=>'<article class="card"><small>'+escapeHTML(e.cost)+'</small><h3>'+escapeHTML(e.name)+'</h3><p>'+paragraphs(e.description)+'</p></article>').join(''),
-    ADDITIONAL_CARDS:reference.map(e=>'<article class="card"><h3>'+escapeHTML(e.name)+'</h3><p>'+paragraphs(e.description)+'<br><br><strong>How to obtain:</strong> '+escapeHTML(e.acquisition)+(e.cost&&/^\d+\s+Boundary Shards?$/i.test(e.cost)?'<br><strong>Conversion requirement:</strong> '+escapeHTML(e.cost):'')+'</p></article>').join(''),
-    BONUS_SLOT_INFO:catalog.valor.filter(e=>e.id==='reckqDpxJ1iWLf7Pu').map(e=>'<small>'+escapeHTML(e.cost)+'</small><h3>'+escapeHTML(e.name)+'</h3><p>'+paragraphs(e.description)+'</p>').join('')||'<h3>Charm slot upgrades</h3><p>Check the current catalog for availability.</p>'
+    SERVICE_CARDS:services.map(e=>'<article class="card"><small>'+escapeHTML(e.cost)+'</small><h3>'+escapeHTML(e.name)+'</h3>'+description(e)+'</article>').join(''),
+    ADDITIONAL_CARDS:reference.map(e=>'<article class="card"><h3>'+escapeHTML(e.name)+'</h3>'+description(e)+'<p><strong>How to obtain:</strong> '+escapeHTML(e.acquisition)+(e.cost&&/^\d+\s+Boundary Shards?$/i.test(e.cost)?'<br><strong>Conversion requirement:</strong> '+escapeHTML(e.cost):'')+'</p></article>').join(''),
+    BONUS_SLOT_INFO:catalog.valor.filter(e=>e.id==='reckqDpxJ1iWLf7Pu').map(e=>'<small>'+escapeHTML(e.cost)+'</small><h3>'+escapeHTML(e.name)+'</h3>'+description(e)).join('')||'<h3>Charm slot upgrades</h3><p>Check the current catalog for availability.</p>'
   };
   return content.replace(/__SSS_([A-Z_]+)__/g,(match,key)=>{assert(key in tokens,'unknown guide token '+key);return tokens[key];});
 }

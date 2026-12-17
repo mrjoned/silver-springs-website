@@ -25,6 +25,7 @@ Each item is one file in `src/content/valor-items/`.
 - Keep separate Trial Point currencies, e.g. Greenhouse Trial Points and Crypt Trial Points.
 - **Additional Charms must use Reference only**. Their costs, including Checkered Flag's Your Sanity and Corrupted Footage's conversion requirement, never enter shopping totals.
 - Use How to obtain for loot, events, conversion, and other acquisition routes. Skill requirements and original descriptions are retained.
+- Valor descriptions use the Lexicon’s rich text, including colors, gradients, shared glossary terms, and item-specific tooltips. Use [term:stun]stun[/term] for a glossary term, or define a tooltip key in this item's Tooltips field and reference it with [effect:cooldown]cooldown[/effect].
 - Optional **Related enchantments** links select Runecrafting entries by stable file path. Publish referenced enchantments before publishing the item. The cart displays the related enchantment names.
 - Display order controls catalog order. Existing saved carts use stable file identifiers; adding or reordering entries will not retarget saved quantities. The previous index-based cart is migrated automatically on first use. Deleted, draft, and reference-only entries are removed from active saved shopping lists.
 

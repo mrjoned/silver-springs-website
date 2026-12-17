@@ -82,6 +82,23 @@ const hostile=structuredClone(catalog);hostile.enchantments[0].description='</sc
 assert(!renderTool('hub_build_planner.html',hostile).includes('<script>evil()'));
 hostile.valor[0].description='<img src=x onerror=evil()> $&';
 assert(!renderValorShop(hostile).includes('<img src=x'));
+const richShop=renderValorShop(catalog);
+assert(!richShop.includes('__SSS_'));
+assert.match(richShop,/href="\/assets\/description-format\.css\?v=/);
+assert.match(richShop,/src="\/assets\/description-format\.js\?v=/);
+const shopItems=JSON.parse(richShop.match(/^const ITEMS=(.*);$/m)[1]);
+const shopGlossary=JSON.parse(richShop.match(/^const GLOSSARY=(.*);$/m)[1]);
+assert(shopItems.find(item=>item.Name==='Chimaera').Effects.some(effect=>effect.key==='venom'));
+assert(shopGlossary.some(term=>term.key==='stun'));
+const guideFixture=structuredClone(catalog);
+const service=guideFixture.valor.find(item=>item.category==='Service');
+service.description='**Service effect** [effect:sample][gold]speed[/gold][/effect] [term:stun]stun[/term] <img src=x onerror=evil()>';
+service.effects=[{key:'sample',explanation:'A service-specific speed boost.'}];
+const richGuide=renderOverview('__SSS_SERVICE_CARDS__',guideFixture);
+assert.match(richGuide,/<strong>Service effect<\/strong>/);
+assert.match(richGuide,/data-explanation="A service-specific speed boost\."/);
+assert.match(richGuide,/data-explanation="Halts an enemy/);
+assert(!richGuide.includes('<img src=x'));
 // The page resolves the separately rendered Tome table before catalog tokens.
 const overview=renderOverview(readFileSync('src/content/pages/content-overview.html','utf8').replace('__SSS_TOME_SPELL_TABLE__',''),catalog);
 assert(!overview.includes('__SSS_'));assert(!overview.includes('srcdoc='));assert(overview.includes('src="/valor-shop/"'));

@@ -478,8 +478,43 @@ content:
       may end with (Per Piece). Reference-only costs never enter totals.
   - name: description
     label: Description / effect
-    type: text
+    description: "Supports the Lexicon’s colors and gradients, [term:stun]stun[/term], and [effect:cooldown]cooldown[/effect] using this item’s tooltips."
+    type: rich-text
+    options:
+      format: html
+      media: false
     required: true
+  - name: effects
+    label: Tooltips
+    type: object
+    list: true
+    default: []
+    description: "Use [effect:cooldown]display text[/effect] in this item’s description. Add an explanation, values by level, or both."
+    fields:
+    - name: key
+      label: Tooltip key
+      type: string
+      required: true
+      pattern: '^[a-z][a-z0-9-]*$'
+    - name: label
+      label: Heading (optional)
+      type: string
+    - name: explanation
+      label: Explanation (optional)
+      type: text
+    - name: levels
+      label: Values by level (optional)
+      type: object
+      list: true
+      default: []
+      fields:
+      - name: level
+        type: number
+        required: true
+      - name: value
+        label: Value
+        type: string
+        required: true
   - name: skillRequirements
     label: Skill requirements
     type: string

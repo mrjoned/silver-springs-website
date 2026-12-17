@@ -2,6 +2,7 @@
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import rawContent from "../../content/pages/content-overview.html?raw";
 import { renderOverview } from '../../lib/site-catalogs.js';
+import { versionedAsset } from '../../lib/game-catalogs.js';
 import GuideRushStatus from '../../components/GuideRushStatus.astro';
 import { renderTrials } from '../../lib/trials.js';
 import { renderTomeSpells } from '../../lib/tome-spells.js';
@@ -15,7 +16,7 @@ const published = renderContentRelease(content, release);
 const [beforeRush, afterRush] = published.content.split('<!--rush-status-->');
 if(afterRush === undefined) throw new Error('Guide Rush placement missing');
 ---
-<SiteLayout title={"Custom Content & Guides"} description={"Silver Springs Survival custom content and player tools."} styles={["/assets/chrome.css", "/content-overview/styles.css"]} scripts={["/content-overview/behavior.js?v=20261212-splurge-rotation"]}>
+<SiteLayout title={"Custom Content & Guides"} description={"Silver Springs Survival custom content and player tools."} styles={["/assets/chrome.css", versionedAsset("/content-overview/styles.css"), versionedAsset("/assets/description-format.css")]} scripts={["/vendor/marked-17.0.5.umd.js", versionedAsset("/assets/description-format.js"), "/content-overview/behavior.js?v=20261212-splurge-rotation"]}>
   <Fragment slot="head">
     {published.style && <style is:inline set:html={published.style}></style>}
   </Fragment>
