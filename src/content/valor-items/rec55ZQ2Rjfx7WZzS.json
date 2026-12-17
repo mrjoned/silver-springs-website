@@ -1,13 +1,12 @@
 {
-  "sourceRecordId": "rec55ZQ2Rjfx7WZzS",
-  "draft": false,
   "name": "Abyssal",
+  "draft": false,
   "category": "Armor",
-  "description": "Per Piece: +8 Mining Efficiency\n\nSet Bonus (3+ Pieces):\n- Grants permanent Night Vision.\n- Mining no longer causes vibrations.\n- Mining ore grants Abyssal Charge which can be spent by sneak jumping while looking down to Delve or up to Sense:\n- Delve: Blink to the next lowest area. Costs 1-25 Charge. (1 per block traveled, caps at 25)\n- Sense: Briefly reveal nearby ores. Costs 25 charge.",
+  "shop": "badge",
   "cost": "6 Valor Badges (Per Piece)",
+  "description": "<p>Per Piece: +8 Mining Efficiency Set Bonus (3+ Pieces): </p><ul><li><p>Grants permanent Night Vision. </p></li><li><p>Mining no longer causes vibrations. </p></li><li><p>Mining ore grants Abyssal Charge which can be spent by sneak jumping while looking down to Delve or up to Sense:</p><ul><li><p>Delve: Blink to the next lowest area. Costs 1-25 Charge. (1 per block traveled, caps at 25)</p></li><li><p>Sense: Briefly reveal nearby ores. Costs 25 charge.</p></li></ul></li></ul><p></p>",
   "skillRequirements": "N/A",
-  "acquisition": "",
   "order": 17,
-  "relatedEnchantments": [],
-  "shop": "badge"
+  "sourceRecordId": "rec55ZQ2Rjfx7WZzS",
+  "relatedEnchantments": []
 }
