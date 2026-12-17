@@ -7,6 +7,7 @@ Pages CMS has **Valor Shop** and **Runecrafting** collections alongside Announce
 Each enchantment is one file in `src/content/enchantments/`.
 
 - Name, Source, Category, effect, equipment types, and max level control the tools.
+- **Borrowed Envy effect** is the benefit shown when Envy targets a Paradigm. Keep it aligned with changes to that Paradigm. Aphelion of Mars uses the selected Avatar’s regular description.
 - Five recipe slots preserve order and repeated runes. For a recipe containing two Aegis runes, select Aegis in two separate slots.
 - **Rune cost calculation** explicitly selects recipe × level, one recipe for a fixed upgrade, or no rune cost. Fixed upgrades such as Unbreaking IV use one recipe. Vanilla, Curse, and Mythical entries use no rune cost. Projects retains its original Source classification; the rune calculator continues to exclude project entries as before.
 - Keep the two incompatibility lists, including group labels such as Other Avatars. The existing compatibility logic combines them. Names should match the catalog or the existing group labels.

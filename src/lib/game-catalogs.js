@@ -58,6 +58,7 @@ export function makeGameCatalogs(enchantmentRows,valorRows,glossaryRows=[]) {
     if(['Vanilla','Enhanced Vanilla','Curse','Mythical'].includes(e.source))assert(e.costRule==='free',e.name+' must have no rune cost for its source');
     assert(SOURCES.includes(e.source),e.name+' has an invalid source');
     assert(text(e.category)&&e.category,e.name+' needs a category');
+    assert(e.envyEffect==null||text(e.envyEffect),e.name+' has an invalid borrowed Envy effect');
     assert(e.maxLevel===null||Number.isInteger(e.maxLevel)&&e.maxLevel>=1&&e.maxLevel<=10,e.name+' needs a max level from 1–10 (or blank for an unlevelled effect)');
     for(const field of ['items','incompatibleRunecrafted','incompatibleVanilla','runeTags','researchers']) assert(Array.isArray(e[field])&&e[field].every(text),e.name+' has an invalid '+field+' list');
     assert(e.items.length>0,e.name+' needs compatible equipment');
@@ -107,6 +108,7 @@ export function enchantmentData(catalog=loadGameCatalogs()) {
   const enchantments=catalog.enchantments.map(e=>({
     id:e.id,name:e.name,effects:e.effects||[],runes:[1,2,3,4,5].map(i=>e['rune'+i]).filter(Boolean),items:e.items,maxLevel:e.maxLevel,
     incompatible:[...new Set([...e.incompatibleRunecrafted,...e.incompatibleVanilla])],description:e.description,
+    ...(e.envyEffect?.trim()?{envyEffect:e.envyEffect}:{}),
     source:e.source,category:e.category,costMode:e.costRule==='free'?'free':'runes',costRule:e.costRule
   }));
   // Fixed upgrades replace their base enchantment on a piece of equipment.

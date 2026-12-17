@@ -5,6 +5,7 @@
   "category": "Paradigm",
   "costRule": "per-level",
   "description": "<p>Your hunger bar acts as a bonus secondary health bar, [dark-red]<em>but</em>[/dark-red] consumed food is at best as filling as bread.</p><ul><li><p>[dark-gray]On-Equip[/dark-gray]: Consume half of your current hunger.</p></li></ul><p></p>",
+  "envyEffect": "<p>Your hunger bar acts as a second health bar.</p>",
   "maxLevel": 1,
   "items": [
     "Helmets"

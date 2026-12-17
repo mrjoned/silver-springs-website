@@ -11,6 +11,7 @@
       "explanation": "Scales up against enemies with more maximum health."
     }
   ],
+  "envyEffect": "<p>Ignore the first [effect:hits][dark-gray]1–5 hits[/dark-gray][/effect] from each enemy.</p>",
   "maxLevel": 1,
   "items": [
     "Helmets"

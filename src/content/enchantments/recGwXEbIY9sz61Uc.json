@@ -15,6 +15,7 @@
       "explanation": "Betraying contractors forcibly target you, gain attack damage, speed, and knockback resistance, and their contract cannot be resumed."
     }
   ],
+  "envyEffect": "<p>Give a humanoid 5 raw gold to form a [effect:contract][dark-gray]contract[/dark-gray][/effect] with them.</p>",
   "maxLevel": 1,
   "items": [
     "Helmets"

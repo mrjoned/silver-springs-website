@@ -11,6 +11,7 @@
       "explanation": "Swing your weapons in sequence at 2x speed, ignoring mercy frames on landed hits."
     }
   ],
+  "envyEffect": "<p>Your swing becomes a rapid [effect:onslaught][dark-gray]onslaught[/dark-gray][/effect] using the melee weapons in your hotbar.</p>",
   "maxLevel": 1,
   "items": [
     "Helmets"

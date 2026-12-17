@@ -15,6 +15,7 @@
       "explanation": "Swing directly up to toggle the hover. It disables once you witness your health fall below full."
     }
   ],
+  "envyEffect": "<p>Your swings fire as [effect:wave][dark-gray]piercing waves[/dark-gray][/effect]. At full health, you can [effect:hover][dark-gray]hover[/dark-gray][/effect].</p>",
   "maxLevel": 1,
   "items": [
     "Helmets"

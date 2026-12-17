@@ -241,6 +241,13 @@ content:
       format: html
       media: false
     required: true
+  - name: envyEffect
+    label: Borrowed Envy effect
+    description: For Paradigms, describe the benefit a player gains through Paradigm of Envy. Existing tooltip tags can be used here.
+    type: rich-text
+    options:
+      format: html
+      media: false
   - name: effects
     label: Tooltips
     type: object

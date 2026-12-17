@@ -5,6 +5,7 @@
   "category": "Paradigm",
   "costRule": "per-level",
   "description": "<p>Your tames’ and [term:summon][dark-gray]summons[/dark-gray][/term]’ attacks benefit from combat enchantments on your held melee weapon, [dark-red]<em>but</em>[/dark-red] your attacks no longer do.</p>",
+  "envyEffect": "<p>Your tames’ and [term:summon][dark-gray]summons[/dark-gray][/term]’ attacks benefit from the combat enchantments on your held melee weapon.</p>",
   "maxLevel": 1,
   "items": [
     "Helmets"

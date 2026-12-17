@@ -110,6 +110,7 @@
     #runecrafting-planner .rcp-review-enchant { padding:11px 0; border-top:1px solid #343342; }
     #runecrafting-planner .rcp-review-enchant:first-of-type { border-top:0; }
     #runecrafting-planner .rcp-review-enchant-title { font-weight:700; color:#f7f4fa; }
+    #runecrafting-planner .rcp-envy-effect { margin-top:10px; padding-left:12px; border-left:2px solid var(--rcp-accent); }
     #runecrafting-planner .rcp-review-description { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.9rem; line-height:1.55; margin-top:7px; color:#b8b5c5; }
     #runecrafting-planner .rcp-review-runes { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
     #runecrafting-planner .rcp-review-rune { border:1px solid #343342; border-radius:7px; padding:7px 10px; background:#20222e; font-size:.87rem; }
@@ -262,6 +263,11 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
   function envyTargets(category) {
     return DATA.enchantments.filter(e => e.name !== envyName && categoryName(e) === category)
       .map(e => e.name).sort((a,b) => a.localeCompare(b));
+  }
+  function envyDonor(entry) {
+    if (entry.name === envyName && entry.envyTarget) {
+      return enchantByName.get(entry.envyTarget.toLowerCase());
+    }
   }
   function clearUnavailableEnvyTargets(items, targets = envyTargets(envyTargetCategory(items))) {
     const removed = [];
@@ -493,7 +499,7 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
           const envyControl = entry.name === envyName ? `<div class="rcp-change-panel">
             <label for="${envyId}">Envied ${envyCategory}</label>
             <select id="${envyId}" data-action="envy-target" data-item="${item.id}" data-index="${j}">${makeOptions(targets,entry.envyTarget,envyCategory === 'Avatar' ? 'Choose an Avatar…' : 'Choose a Paradigm…')}</select>
-            <p class="rcp-small">${envyCategory === 'Avatar' ? 'Aphelion of Mars switches Envy to Avatars.' : 'Choose the Paradigm whose positive effects you plan to borrow.'} Add the donor item separately to plan its rune recipe.</p>
+            <p class="rcp-small">${envyCategory === 'Avatar' ? 'Aphelion of Mars switches Envy to Avatars.' : 'Choose the Paradigm whose positive effects you plan to borrow.'} The selected donor’s recipe is included in the rune requirements.</p>
           </div>` : '';
           return `<div class="rcp-enchant-wrap"><div class="rcp-enchant-row">
             <div class="rcp-field"><label>Enchantment</label><div class="rcp-select-with-info"><select data-action="enchant" data-item="${item.id}" data-index="${j}">${makeEnchantOptions(suggestions(item,j),entry.name)}</select>${e ? `<button type="button" class="rcp-info-toggle" data-action="toggle-description" data-item="${item.id}" data-index="${j}" aria-label="${entry.showDescription ? 'Hide' : 'Show'} description for ${esc(e.name)}" title="${entry.showDescription ? 'Hide' : 'Show'} enchantment description" aria-expanded="${!!entry.showDescription}" aria-controls="${descriptionId}">ⓘ</button>` : ''}</div>${e ? `<div class="rcp-small">Category: ${esc(categoryName(e))} · ${esc(costLabel)}</div>` : `<div class="rcp-small">Choose an enchantment to see its category and rune cost.</div>`}</div>
@@ -511,31 +517,61 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
       }).join('');
     }
     enhanceSelects();
-    renderTotals();
-    if (state.reviewOpen) renderReview();
+    const requirements = buildRuneRequirements();
+    renderTotals(requirements);
+    if (state.reviewOpen) renderReview(requirements);
   }
   function runeMultiplier(e, entry) { return hasFixedRomanLevel(e) ? 1 : (Number(entry.level) || 1); }
-  function buildRuneTotals() {
-    const totals=Object.fromEntries(runeNames.map(r=>[r,0]));
-    state.items.forEach(item=>item.enchants.forEach(entry=>{
-      const e=DATA.enchantments.find(x=>x.name===entry.name);
-      if (e && e.costMode!=='free') e.runes.forEach(r=>totals[r]=(totals[r]||0)+runeMultiplier(e,entry));
-    }));
-    return totals;
+  function buildRuneRequirements() {
+    const totals = Object.fromEntries(runeNames.map(rune => [rune, 0]));
+    const free = [];
+    let equippedCount = 0;
+    let donorCount = 0;
+    function addRecipe(enchantment, entry) {
+      if (enchantment.costMode === 'free') {
+        free.push(enchantment.name);
+        return;
+      }
+      const copies = runeMultiplier(enchantment, entry);
+      for (const rune of enchantment.runes) totals[rune] = (totals[rune] || 0) + copies;
+    }
+    for (const item of state.items) {
+      for (const entry of item.enchants) {
+        const enchantment = enchantByName.get(entry.name.toLowerCase());
+        if (!enchantment) continue;
+        equippedCount++;
+        addRecipe(enchantment, entry);
+        const donor = envyDonor(entry);
+        if (donor) {
+          donorCount++;
+          addRecipe(donor, {level:1});
+        }
+      }
+    }
+    return {totals, equippedCount, donorCount, free};
   }
-  function renderReview() {
-    const selected=state.items.reduce((n,item)=>n+item.enchants.filter(entry=>DATA.enchantments.some(e=>e.name===entry.name)).length,0);
+  function renderEnviedEffect(entry) {
+    const donor = envyDonor(entry);
+    if (!donor) return '';
+    const isAvatar = categoryName(donor) === 'Avatar';
+    const effect = isAvatar ? donor.description : donor.envyEffect;
+    return `<div class="rcp-envy-effect">
+      <div class="rcp-small">${isAvatar ? 'Envied Avatar' : 'Envied Paradigm · Positive effect'}</div>
+      <div class="rcp-review-enchant-title">${esc(donor.name)}</div>
+      ${effect ? `<div class="rcp-review-description sss-richtext">${formatDescription(effect,donor)}</div>` : '<p class="rcp-small">Positive effect details are unavailable.</p>'}
+    </div>`;
+  }
+  function renderReview({totals,equippedCount,donorCount}=buildRuneRequirements()) {
     const equipment=state.items.map(item=>{
       const enchants=item.enchants.map(entry=>({entry,e:DATA.enchantments.find(e=>e.name===entry.name)})).filter(x=>x.e);
       return `<article class="rcp-review-gear"><h4>${esc(item.type)}</h4>${enchants.length?enchants.map(({entry,e})=>{
         const suffix=hasFixedRomanLevel(e)||e.source==='Mythical'?'':` ${entry.level>1?'Level '+entry.level:'Level I'}`;
-        const target = entry.envyTarget ? `<p class="rcp-small"><strong>Envy target</strong> · ${esc(entry.envyTarget)}</p>` : '';
-        return `<div class="rcp-review-enchant"><div class="rcp-review-enchant-title">${esc(e.name)}${esc(suffix)}</div><div class="rcp-small">${esc(categoryName(e))} · ${e.costMode==='free'?'No rune cost':'Runecrafted'}</div>${target}<div class="rcp-review-description sss-richtext">${formatDescription(e.description,e)}</div>${incompatibilityMarkup(e)}</div>`;
+        return `<div class="rcp-review-enchant"><div class="rcp-review-enchant-title">${esc(e.name)}${esc(suffix)}</div><div class="rcp-small">${esc(categoryName(e))} · ${e.costMode==='free'?'No rune cost':'Runecrafted'}</div><div class="rcp-review-description sss-richtext">${formatDescription(e.description,e)}</div>${incompatibilityMarkup(e)}${renderEnviedEffect(entry)}</div>`;
       }).join(''):'<p class="rcp-muted">No enchantments selected for this equipment.</p>'}${hasGemSockets(item)?gemSummary([item],'Planned Gems'):''}</article>`;
     }).join('');
-    const totals=buildRuneTotals();
     const used=runeNames.filter(r=>totals[r]>0);
-    $('rcp-review-content').innerHTML=state.items.length?`<p class="rcp-muted">${state.items.length} piece(s) of equipment · ${selected} enchantment(s)</p>${equipment}<h4 class="rcp-review-subtitle">Total Rune Requirements</h4>${used.length?`<div class="rcp-review-runes">${used.map(r=>`<span class="rcp-review-rune">${esc(r)}: <strong>${totals[r]}</strong></span>`).join('')}</div>`:'<p class="rcp-muted">No runes required for the selected enchantments.</p>'}${gemSummary()}`:'<p class="rcp-empty">Add equipment and enchantments to see your build summary.</p>';
+    const donors = donorCount ? ` · ${donorCount} Envy donor${donorCount === 1 ? '' : 's'}` : '';
+    $('rcp-review-content').innerHTML=state.items.length?`<p class="rcp-muted">${state.items.length} piece(s) of equipment · ${equippedCount} enchantment(s)${donors}</p>${equipment}<h4 class="rcp-review-subtitle">Total Rune Requirements</h4>${used.length?`<div class="rcp-review-runes">${used.map(r=>`<span class="rcp-review-rune">${esc(r)}: <strong>${totals[r]}</strong></span>`).join('')}</div>`:'<p class="rcp-muted">No runes required for the selected enchantments.</p>'}${gemSummary()}`:'<p class="rcp-empty">Add equipment and enchantments to see your build summary.</p>';
   }
   function setReviewOpen(open) {
     state.reviewOpen=open;
@@ -547,17 +583,9 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
   }
   $('rcp-open-review').addEventListener('click',()=>setReviewOpen(!state.reviewOpen));
   $('rcp-close-review').addEventListener('click',()=>setReviewOpen(false));
-  function renderTotals() {
-    const totals = Object.fromEntries(runeNames.map(r=>[r,0]));
-    let chosenCount = 0, freeCount = 0;
-    state.items.forEach(item => item.enchants.forEach(entry => {
-      const e = DATA.enchantments.find(x=>x.name===entry.name);
-      if (!e) return;
-      chosenCount++;
-      if (e.costMode === 'free') { freeCount++; return; }
-      e.runes.forEach(r => { totals[r] = (totals[r] || 0) + runeMultiplier(e,entry); });
-    }));
-    $('rcp-summary-note').textContent = `${state.items.length} piece(s) of equipment · ${chosenCount} enchantment(s) selected · ${freeCount} with no rune cost`;
+  function renderTotals({totals,equippedCount,donorCount,free}) {
+    const donors = donorCount ? ` · ${donorCount} Envy donor${donorCount === 1 ? '' : 's'}` : '';
+    $('rcp-summary-note').textContent = `${state.items.length} piece(s) of equipment · ${equippedCount} enchantment(s) selected${donors} · ${free.length} with no rune cost`;
     $('rcp-gem-totals').innerHTML=gemSummary();
     const used = runeNames.filter(r=>totals[r]>0);
     $('rcp-runes').innerHTML = used.length ? used.map(r=>`<div class="rcp-rune"><span>${esc(r)}</span><strong>${totals[r]}</strong></div>`).join('') : '<p class="rcp-empty">Add a rune-cost enchantment to see the rune totals. Free enchantments do not add to the total.</p>';
@@ -613,14 +641,7 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     if (action==='remove-enchant' && item) { item.enchants.splice(idx,1); render(); }
   });
   $('rcp-copy').addEventListener('click',()=>{
-    const totals = Object.fromEntries(runeNames.map(r=>[r,0]));
-    const free = [];
-    state.items.forEach(item=>item.enchants.forEach(entry=>{
-      const e=DATA.enchantments.find(x=>x.name===entry.name);
-      if (!e) return;
-      if (e.costMode === 'free') { free.push(e.name); return; }
-      e.runes.forEach(r=>totals[r]=(totals[r]||0)+runeMultiplier(e,entry));
-    }));
+    const {totals,free} = buildRuneRequirements();
     const lines=['Runecrafting rune & gem shopping list',...runeNames.filter(r=>totals[r]>0).map(r=>`${r}: ${totals[r]}`)];
     if (free.length) lines.push('', 'No rune cost: ' + free.join(', '));
     const gems=gemCounts();lines.push('','Gems',...GEMS.filter(g=>gems[g.name]).map(g=>`${g.name}: ${gems[g.name]}`));

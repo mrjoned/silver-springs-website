@@ -11,6 +11,7 @@
       "explanation": "You can perform massive attacks after sprinting for 1.5 seconds. They have -66% total attack speed but strike on any swing in a 5-block radius, applying 2.5x damage and a brief stun, then 1 second of -20% speed."
     }
   ],
+  "envyEffect": "<p>Lumber to unleash [effect:attacks][dark-gray]massive attacks[/dark-gray][/effect] that deal 2.5× damage in a 5-block radius and briefly stun enemies.</p>",
   "maxLevel": 1,
   "items": [
     "Helmets"
