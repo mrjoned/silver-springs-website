@@ -144,19 +144,19 @@ export function versionedAsset(path) {
   const version=createHash('sha256').update(readFileSync(new URL('public'+path,root))).digest('hex').slice(0,12);
   return path+'?v='+version;
 }
-const versionDescriptionAssets = html => html.replace(
-  /(src|href)="(\/assets\/(?:description-format\.(?:js|css)|hub-data\.js))"/g,
+const versionToolAssets = html => html.replace(
+  /(src|href)="(\/assets\/(?:description-format\.(?:js|css)|hub-data\.js|tool-theme\.css|tool-requirements\.js|equipment-picker\.js))"/g,
   (_,attr,path)=>attr+'="'+versionedAsset(path)+'"',
 );
 export function renderTool(name,catalog=loadGameCatalogs(),template) {
   assert(/^hub_(build_planner|comparison|encyclopedia|equipment_guide|rune_calculator)\.html$/.test(name),'unknown Hub tool');
   const html=template??readFileSync(new URL('src/catalog-templates/'+name,root),'utf8');
-  return versionDescriptionAssets(html.replace('__SSS_ENCHANTMENT_DATA__',()=>scriptJSON(enchantmentData(catalog))));
+  return versionToolAssets(html.replace('__SSS_ENCHANTMENT_DATA__',()=>scriptJSON(enchantmentData(catalog))));
 }
 export function renderValorShop(catalog=loadGameCatalogs(),template,legacyIds) {
   const legacy=legacyIds??JSON.parse(readFileSync(new URL('src/catalog-templates/valor-legacy-ids.json',root),'utf8'));
   const html=template??readFileSync(new URL('src/catalog-templates/valor-shop.html',root),'utf8');
-  return versionDescriptionAssets(html
+  return versionToolAssets(html
     .replace('__SSS_VALOR_DATA__',()=>scriptJSON(valorData(catalog).filter(item=>item.Shop!=='reference')))
     .replace('__SSS_LEGACY_IDS__',()=>scriptJSON(legacy))
     .replace('__SSS_VALOR_GLOSSARY__',()=>scriptJSON(tooltipGlossary(catalog))));

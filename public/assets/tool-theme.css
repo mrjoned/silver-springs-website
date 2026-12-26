@@ -1,0 +1,71 @@
+:root {
+  color-scheme: dark;
+  --tool-bg: #090a10;
+  --tool-card: #171923;
+  --tool-field: #11121b;
+  --tool-hover: #20222e;
+  --tool-line: #343342;
+  --tool-control-line: #61546d;
+  --tool-text: #f7f4fa;
+  --tool-muted: #b8b5c5;
+  --tool-accent: #c48aff;
+  --tool-highlight: #ffb2d7;
+  --tool-primary: #e96aa9;
+}
+
+html[data-tools-embedded] { overflow: hidden; background: var(--tool-bg); }
+html[data-tools-embedded] body {
+  margin: 0;
+  padding: 0 !important;
+  background: var(--tool-bg);
+}
+html[data-tools-embedded] main {
+  max-width: none;
+  padding: 18px 0 24px;
+}
+html[data-tools-embedded] #runecrafting-planner { padding: 18px 0 24px; }
+
+.tool-track {
+  background: var(--tool-field);
+  border: 1px solid var(--tool-control-line);
+  border-radius: 8px;
+  color: var(--tool-highlight);
+  cursor: pointer;
+  display: inline-block;
+  font: inherit;
+  font-weight: 700;
+  margin-top: 10px;
+  padding: 5px 12px;
+}
+.tool-track:hover { background: var(--tool-hover); }
+html:not([data-tools-embedded]) .tool-track { display: none; }
+
+.equipment-picker .equipment-categories { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px; }
+.equipment-picker .equipment-types { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr)); }
+.equipment-picker button {
+  background: var(--tool-field);
+  border: 1px solid var(--tool-control-line);
+  border-radius: 8px;
+  color: var(--tool-text);
+  cursor: pointer;
+  font: inherit;
+  padding: 7px 10px;
+}
+.equipment-picker button:hover { background: var(--tool-hover); border-color: var(--tool-accent); }
+.equipment-picker button[aria-pressed="true"] {
+  background: var(--tool-primary);
+  border-color: var(--tool-primary);
+  color: #240e1c;
+  font-weight: 700;
+}
+.equipment-picker .equipment-types button { text-align: left; }
+.equipment-picker small { color: var(--tool-muted); display: block; font-size: .75rem; }
+.equipment-picker button[aria-pressed="true"] small { color: inherit; }
+.equipment-picker .equipment-selection { align-items: center; color: var(--tool-muted); display: flex; flex-wrap: wrap; gap: 7px 12px; font-size: .9rem; }
+.equipment-picker .equipment-selection:has(button:not([hidden])) { margin-top: 12px; }
+.equipment-picker [data-clear-equipment] { background: transparent; }
+.equipment-picker button[hidden] { display: none; }
+
+@media (max-width: 520px) {
+  .equipment-picker .equipment-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

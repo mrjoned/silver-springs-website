@@ -1,0 +1,133 @@
+---
+import { scriptJSON } from '../lib/game-catalogs.js';
+import { enchantmentData } from '../lib/site-catalogs.js';
+
+const entries = enchantmentData().enchantments.map(({ id, name, description, source, maxLevel, costMode, costRule, runes }) => ({
+  id, name, description, source, maxLevel, costMode, costRule, runes,
+}));
+---
+
+<aside id="enchantment-tracker" class="enchantment-tracker" aria-label="Enchantment tracker">
+  <details id="tracker-panel">
+    <summary><strong>Enchantment tracker</strong><span id="tracker-count" class="tracker-badge">0 tracked</span></summary>
+    <div class="tracker-body">
+      <div>
+        <label for="tracker-search">Find enchantments</label>
+        <input id="tracker-search" type="search" placeholder="Search by name or description" autocomplete="off" />
+        <div id="tracker-matches"></div>
+      </div>
+      <form id="tracker-add-gem">
+        <label for="tracker-gem">Gem</label>
+        <div class="tracker-add">
+          <select id="tracker-gem" required><option value="">Choose a gem</option></select>
+          <button type="submit">Add gem</button>
+        </div>
+      </form>
+      <div id="tracker-list"></div>
+      <section aria-labelledby="tracker-requirements">
+        <h2 id="tracker-requirements">Total requirements</h2>
+        <div id="tracker-totals"></div>
+      </section>
+      <div class="tracker-actions">
+        <button type="button" id="tracker-copy" class="tracker-primary" disabled>Copy list</button>
+        <button type="button" id="tracker-clear" disabled>Clear list</button>
+      </div>
+      <p id="tracker-status" role="status"></p>
+    </div>
+  </details>
+  <script is:inline id="tracker-catalog" type="application/json" set:html={scriptJSON(entries)}></script>
+</aside>
+
+<style is:global>
+  .enchantment-tracker {
+    align-self: start;
+    background: var(--tool-card);
+    border: 1px solid var(--tool-line);
+    border-radius: 12px;
+    color: var(--tool-text);
+    min-width: 0;
+    scroll-margin-block-start: 20px;
+  }
+  .enchantment-tracker > details > summary {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    list-style: none;
+    min-height: 52px;
+    padding: 10px 14px;
+  }
+  .enchantment-tracker > details > summary::-webkit-details-marker { display: none; }
+  .enchantment-tracker > details > summary::after { color: var(--tool-highlight); content: '+'; }
+  .enchantment-tracker > details[open] > summary::after { content: '−'; }
+  .enchantment-tracker summary:focus-visible,
+  .enchantment-tracker :is(input, select, button):focus-visible {
+    outline: 2px solid var(--tool-accent);
+    outline-offset: 2px;
+  }
+  .enchantment-tracker .tracker-badge {
+    background: var(--tool-field);
+    border: 1px solid var(--tool-line);
+    border-radius: 99px;
+    color: var(--tool-highlight);
+    font-size: .77rem;
+    margin-inline-start: auto;
+    padding: 1px 7px;
+    white-space: nowrap;
+  }
+  .enchantment-tracker .tracker-body { display: grid; gap: 14px; padding: 0 14px 14px; }
+  .enchantment-tracker input, .enchantment-tracker select, .enchantment-tracker button {
+    background: var(--tool-field);
+    border: 1px solid var(--tool-control-line);
+    border-radius: 7px;
+    color: var(--tool-text);
+    font: inherit;
+    font-size: .9rem;
+    min-height: 36px;
+    padding: 5px 8px;
+  }
+  .enchantment-tracker button:hover:not(:disabled) { background: var(--tool-hover); }
+  .enchantment-tracker button:disabled { opacity: .55; cursor: default; }
+  .enchantment-tracker .tracker-primary { background: var(--tool-primary); border-color: transparent; color: #240e1c; font-weight: 700; }
+  .enchantment-tracker .tracker-primary:hover:not(:disabled) { background: var(--tool-highlight); }
+  .enchantment-tracker label { color: var(--tool-muted); display: block; font-size: .85rem; }
+  .enchantment-tracker input[type="search"] { width: 100%; }
+  .enchantment-tracker input[type="checkbox"] { accent-color: var(--tool-primary); cursor: pointer; min-height: 0; }
+  .enchantment-tracker .tracker-add { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) auto; }
+  .enchantment-tracker .tracker-actions { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+  .enchantment-tracker .tracker-match {
+    align-items: center;
+    border-bottom: 1px solid var(--tool-line);
+    display: flex;
+    font-size: .88rem;
+    gap: 7px;
+    justify-content: space-between;
+    padding-block: 5px;
+  }
+  .enchantment-tracker .tracker-entry {
+    background: var(--tool-field);
+    border: 1px solid var(--tool-line);
+    border-radius: 8px;
+    font-size: .875rem;
+    margin-bottom: 7px;
+    padding: 7px 8px;
+  }
+  .enchantment-tracker .tracker-entry-title { align-items: start; display: flex; gap: 6px; justify-content: space-between; }
+  .enchantment-tracker .tracker-entry-title label { align-items: baseline; color: inherit; cursor: pointer; display: flex; gap: 6px; }
+  .enchantment-tracker .tracker-entry-title button { min-height: 30px; padding: 0 7px; }
+  .enchantment-tracker .tracker-entry[data-acquired="true"] strong { color: var(--tool-muted); text-decoration: line-through; }
+  .enchantment-tracker .tracker-fields { align-items: end; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .enchantment-tracker .tracker-fields :is(input, select) { display: block; min-height: 30px; }
+  .enchantment-tracker .tracker-recipe { color: var(--tool-muted); margin-top: 5px; }
+  .enchantment-tracker .tracker-recipe summary { color: var(--tool-highlight); cursor: pointer; }
+  .enchantment-tracker input[type="number"] { width: 66px; }
+  .enchantment-tracker .tracker-body :is(h2, h3, p) { margin: 0; }
+  .enchantment-tracker h2 { font-size: 1rem; }
+  .enchantment-tracker h3 { color: var(--tool-muted); font-size: .85rem; padding-top: 5px; }
+  .enchantment-tracker p { color: var(--tool-muted); font-size: .83rem; }
+  .enchantment-tracker #tracker-status:empty { display: none; }
+  .enchantment-tracker dl { margin: 2px 0 5px; }
+  .enchantment-tracker dl div { display: flex; font-size: .88rem; gap: 10px; justify-content: space-between; }
+  .enchantment-tracker dd { color: var(--tool-highlight); font-weight: 700; margin: 0; }
+</style>

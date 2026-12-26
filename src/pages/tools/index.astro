@@ -1,18 +1,23 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import EnchantmentTracker from '../../components/EnchantmentTracker.astro';
+import { versionedAsset } from '../../lib/game-catalogs.js';
 
 const tools = [
   { id: 'encyclopedia', name: 'Lexicon', href: '/runecrafting-hub/tools/hub_encyclopedia.html' },
   { id: 'guide', name: 'Equipment Guide', href: '/runecrafting-hub/tools/hub_equipment_guide.html' },
   { id: 'comparison', name: 'Comparison', href: '/runecrafting-hub/tools/hub_comparison.html' },
   { id: 'planner', name: 'Build Planner', href: '/runecrafting-hub/tools/hub_build_planner.html' },
-  { id: 'calculator', name: 'Rune Calculator', href: '/runecrafting-hub/tools/hub_rune_calculator.html' },
-  { id: 'glossary', name: 'Glossary', href: '/runecrafting-hub/tools/glossary/' },
   { id: 'valor', name: 'Valor Catalog', href: '/valor-shop/', fullPage: true },
 ];
 ---
 
-<SiteLayout title="Interactive Tools" description="Plan equipment builds and Valor Shop purchases, calculate rune costs, and look up enchantments." styles={['/assets/chrome.css']}>
+<SiteLayout
+  title="Interactive Tools"
+  description="Plan equipment builds and Valor Shop purchases, track runes and gems, and look up enchantments."
+  styles={['/assets/chrome.css', versionedAsset('/assets/tool-theme.css')]}
+  scripts={[versionedAsset('/assets/tool-requirements.js'), versionedAsset('/assets/enchantment-tracker.js')]}
+>
   <main id="main" class="tools">
     <h1>Interactive Tools</h1>
     <div class="tool-tabs" role="tablist" aria-label="Interactive tools">
@@ -27,12 +32,17 @@ const tools = [
         >{name}</button>
       ))}
     </div>
-    {tools.map(({ id, name, href, fullPage }, index) => (
-      <section id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={index !== 0}>
-        {fullPage && <a class="full-page" href={href}>Open full-page catalog <span aria-hidden="true">→</span></a>}
-        <iframe title={name} data-src={href}></iframe>
-      </section>
-    ))}
+    <div class="tool-workspace">
+      <div class="tool-panels">
+        {tools.map(({ id, name, href, fullPage }, index) => (
+          <section id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={index !== 0}>
+            {fullPage && <a class="full-page" href={href}>Open full-page catalog <span aria-hidden="true">→</span></a>}
+            <iframe title={name} data-src={href}></iframe>
+          </section>
+        ))}
+      </div>
+      <EnchantmentTracker />
+    </div>
     <noscript>
       <ul>
         {tools.map(({ name, href }) => <li><a href={href}>{name}</a></li>)}
@@ -42,9 +52,15 @@ const tools = [
 </SiteLayout>
 
 <script>
+  const workspace = document.querySelector<HTMLElement>('.tools')!;
+  const tabList = document.querySelector<HTMLElement>('.tool-tabs')!;
+  const tracker = document.querySelector<HTMLElement>('#enchantment-tracker')!;
+  const trackerPanel = document.querySelector<HTMLDetailsElement>('#tracker-panel')!;
+  const planner = document.querySelector<HTMLIFrameElement>('#panel-planner iframe')!;
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tool-tabs [role="tab"]'));
   const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')!)!);
   const frames = panels.map(panel => panel.querySelector('iframe')!);
+  let current = -1;
 
   function selectTab(index: number, updateHash = false) {
     tabs.forEach((tab, position) => {
@@ -57,12 +73,23 @@ const tools = [
     const frame = frames[index];
     // Keep loaded frames mounted so switching tools preserves their inputs.
     if (!frame.hasAttribute('src')) frame.src = frame.dataset.src!;
-    if (updateHash) history.replaceState(null, '', '#' + tabs[index].id.slice(4));
+    if (updateHash) {
+      history.replaceState(null, '', '#' + tabs[index].id.slice(4));
+      if (index !== current && tabList.getBoundingClientRect().top <= 0) {
+        workspace.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    }
+    current = index;
   }
 
   function selectFromHash() {
+    if (location.hash === '#glossary') {
+      location.replace('/runecrafting-hub/tools/glossary/');
+      return;
+    }
     const index = tabs.findIndex(tab => tab.id === 'tab-' + location.hash.slice(1));
-    selectTab(Math.max(index, 0));
+    if (index >= 0 || current === -1 || !location.hash) selectTab(Math.max(index, 0));
+    if (['#calculator', '#enchantment-tracker'].includes(location.hash)) window.SSSTracker?.show();
   }
 
   tabs.forEach((tab, index) => {
@@ -76,22 +103,26 @@ const tools = [
       else return;
       event.preventDefault();
       selectTab(next, true);
-      tabs[next].focus();
+      tabs[next].focus({ preventScroll: true });
     });
   });
 
-  frames.forEach(frame => {
+  frames.forEach((frame, index) => {
     let observer: ResizeObserver;
     function observeTool() {
       observer?.disconnect();
-      const body = frame.contentDocument?.body;
-      if (!body) return;
+      const doc = frame.contentDocument;
+      if (!doc?.body) return;
+      const body = doc.body;
+      doc.documentElement.dataset.toolsEmbedded = '';
+      if (['panel-encyclopedia', 'panel-guide'].includes(panels[index].id)) window.SSSTracker?.connectSource(frame, doc);
       const resize = () => {
         const { height } = body.getBoundingClientRect();
         if (!height) return;
         const { marginTop, marginBottom } = getComputedStyle(body);
         const pixels = Math.ceil(height + parseFloat(marginTop) + parseFloat(marginBottom));
-        frame.style.height = Math.max(280, pixels) + 'px';
+        const size = Math.max(200, pixels) + 'px';
+        if (frame.style.height !== size) frame.style.height = size;
       };
       observer = new ResizeObserver(resize);
       observer.observe(body);
@@ -100,6 +131,20 @@ const tools = [
     frame.addEventListener('load', observeTool);
   });
 
+  const wide = matchMedia('(min-width: 1050px)');
+  trackerPanel.open = wide.matches;
+  function placeTracker() {
+    const top = tabList.offsetHeight + 14;
+    workspace.style.setProperty('--tracker-top', top + 'px');
+    tracker.toggleAttribute('data-sticky', wide.matches && tracker.offsetHeight + top + 12 < innerHeight);
+  }
+  const layoutObserver = new ResizeObserver(placeTracker);
+  layoutObserver.observe(tabList);
+  layoutObserver.observe(tracker);
+  window.addEventListener('resize', placeTracker);
+  document.addEventListener('sss:tracker-change', () => {
+    planner.contentDocument?.dispatchEvent(new CustomEvent('sss:tracker-change'));
+  });
   window.addEventListener('hashchange', selectFromHash);
   selectFromHash();
 </script>
@@ -120,9 +165,9 @@ const tools = [
     flex-wrap: wrap;
     gap: 7px;
     padding: 10px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--tool-line);
     border-radius: 12px;
-    background: var(--panel);
+    background: var(--tool-card);
   }
   [role="tab"] {
     flex: 1 0 auto;
@@ -130,34 +175,40 @@ const tools = [
     border: 1px solid transparent;
     border-radius: 7px;
     background: transparent;
-    color: var(--muted);
+    color: var(--tool-muted);
     font-size: .93rem;
     font-weight: 700;
     text-align: center;
   }
   [role="tab"]:hover {
-    background: #ffffff09;
-    color: var(--text);
+    background: var(--tool-hover);
+    color: var(--tool-text);
   }
   [role="tab"][aria-selected="true"] {
     border-color: #efb4d05c;
     background: #efb4d021;
-    color: var(--pink);
+    color: var(--tool-highlight);
   }
-  [role="tabpanel"] { margin-top: 12px; }
+  .tool-workspace {
+    display: grid;
+    gap: 14px 22px;
+    grid-template-areas: "tracker" "panels";
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 14px;
+  }
+  .tool-panels { grid-area: panels; min-width: 0; }
   iframe {
     display: block;
     width: 100%;
     height: 820px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #090a10;
+    border: 0;
+    background: transparent;
   }
   .full-page {
     display: block;
     width: fit-content;
     margin: 0 2px 10px auto;
-    color: var(--pink);
+    color: var(--tool-highlight);
     font-size: .92rem;
     text-decoration: underline;
     text-underline-offset: .2em;
@@ -165,9 +216,18 @@ const tools = [
   @media (min-width: 760px) {
     .tool-tabs { position: sticky; top: 0; z-index: 2; }
   }
+  @media (min-width: 1050px) {
+    .tool-workspace { grid-template-areas: "panels tracker"; grid-template-columns: minmax(0, 1fr) minmax(260px, 315px); }
+  }
   @media (max-width: 600px) {
     .tools { width: calc(100% - 24px); }
     .tool-tabs { padding: 7px; gap: 5px; }
     [role="tab"] { padding-inline: 8px; font-size: .86rem; }
   }
+</style>
+
+<style is:global>
+  body:has(.tool-workspace) { background: var(--tool-bg); }
+  .tool-workspace > .enchantment-tracker { grid-area: tracker; }
+  .tool-workspace > .enchantment-tracker[data-sticky] { position: sticky; top: var(--tracker-top); }
 </style>

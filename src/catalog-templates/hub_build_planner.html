@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Runecrafting Build Planner V14</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"><script src="/assets/hub-data.js"></script><script src="/vendor/marked-17.0.5.umd.js"></script><script src="/assets/description-format.js"></script><link rel="stylesheet" href="/assets/description-format.css"></head><body style="margin:0;padding:12px;background:#090a10">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Runecrafting Build Planner V14</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"><script src="/assets/hub-data.js"></script><script src="/vendor/marked-17.0.5.umd.js"></script><script src="/assets/description-format.js"></script><link rel="stylesheet" href="/assets/description-format.css"><link rel="stylesheet" href="/assets/tool-theme.css"><script src="/assets/tool-requirements.js"></script></head><body style="margin:0;padding:12px;background:#090a10">
 <!-- Runecrafting Build Planner — prototype generated from your CSV.
      Squarespace embed guidance will depend on whether your plan/editor allows scripts in Code Blocks. -->
 <div id="runecrafting-planner" class="rcp">
@@ -11,16 +11,11 @@
     #runecrafting-planner h2 { margin-bottom:6px; font-size:clamp(1.4rem,3vw,2rem); }
     #runecrafting-planner .rcp-muted { color:var(--rcp-muted); font-size:.92rem; }
     #runecrafting-planner .rcp-top { display:flex; gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; margin-bottom:20px; }
-    #runecrafting-planner .rcp-button { border:1px solid #67415b; background:var(--rcp-accent); color:white; border-radius:9px; padding:10px 14px; cursor:pointer; font:inherit; font-weight:650; }
-    /* Website-matched primary actions */
-    #runecrafting-planner #rcp-add-item,
-    #runecrafting-planner #rcp-open-review,
-    #runecrafting-planner #rcp-copy { background:#e96aa9; border-color:#e96aa9; color:#ffffff; }
-    #runecrafting-planner #rcp-add-item:not(:disabled):hover,
-    #runecrafting-planner #rcp-open-review:not(:disabled):hover,
-    #runecrafting-planner #rcp-copy:not(:disabled):hover { background:#ffb2d7; border-color:#ffb2d7; }
-    #runecrafting-planner .rcp-button.secondary { background:transparent; border-color:var(--rcp-line); }
-    #runecrafting-planner .rcp-button.danger { background:#7f1d1d; border-color:#991b1b; }
+     #runecrafting-planner .rcp-button { border:1px solid var(--tool-primary); background:var(--tool-primary); color:#240e1c; border-radius:9px; padding:10px 14px; cursor:pointer; font:inherit; font-weight:700; }
+     #runecrafting-planner .rcp-button:not(.secondary, .danger, :disabled):hover { background:var(--tool-highlight); border-color:var(--tool-highlight); }
+     #runecrafting-planner .rcp-button.secondary { background:transparent; border-color:var(--tool-control-line); color:var(--tool-text); }
+     #runecrafting-planner .rcp-button.secondary:not(:disabled):hover { background:var(--tool-hover); border-color:var(--tool-accent); }
+     #runecrafting-planner .rcp-button.danger { background:#7f1d1d; border-color:#991b1b; color:white; }
     #runecrafting-planner .rcp-controls { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:18px; }
     #runecrafting-planner label { display:block; font-size:.86rem; color:var(--rcp-muted); margin-bottom:5px; }
     #runecrafting-planner select, #runecrafting-planner input { width:100%; min-width:0; padding:10px; border-radius:8px; border:1px solid #61546d; background:#11121b; color:#f7f4fa; font:inherit; }
@@ -142,10 +137,6 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
 #runecrafting-planner{--rcp-bg:#090a10;--rcp-panel:#171923;--rcp-line:#343342;--rcp-text:#f7f4fa;--rcp-muted:#b8b5c5;--rcp-accent:#e96aa9;font-family:"Atkinson Hyperlegible",Verdana,Arial,sans-serif;font-size:15px;line-height:1.6;max-width:none}
 #runecrafting-planner .rcp-shell{border:0;border-radius:0;padding:0;background:transparent}
 #runecrafting-planner h2{font-size:clamp(28px,3.5vw,40px);line-height:1.15;letter-spacing:-.035em}
-#runecrafting-planner .rcp-button,#runecrafting-planner #rcp-add-item,#runecrafting-planner #rcp-open-review,#runecrafting-planner #rcp-copy{background:#e96aa9;border-color:#e96aa9;color:#240e1c;font-weight:800;border-radius:9px}
-#runecrafting-planner .rcp-button.secondary{background:#25212e;border-color:#61546d;color:#f5e4ef;font-weight:650}
-#runecrafting-planner .rcp-button.danger{background:#7f1d1d;border-color:#991b1b;color:white}
-#runecrafting-planner #rcp-add-item:not(:disabled):hover,#runecrafting-planner #rcp-open-review:not(:disabled):hover,#runecrafting-planner #rcp-copy:not(:disabled):hover{background:#ffb2d7;border-color:#ffb2d7}
 #runecrafting-planner .rcp-item,#runecrafting-planner .rcp-summary,#runecrafting-planner .rcp-build-review{border-radius:14px}
 #runecrafting-planner .rcp-description{background:#11121b}#runecrafting-planner button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:640px){#runecrafting-planner .rcp-shell{padding:0}}
@@ -164,6 +155,12 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
 #runecrafting-planner .rcp-gem-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
 @media(max-width:420px){#runecrafting-planner .rcp-gem-slots{grid-template-columns:1fr}}
 
+#runecrafting-planner .rcp-tracked { background: var(--rcp-panel); border: 1px solid var(--rcp-line); border-radius: 12px; padding: 15px; margin-bottom: 16px; }
+#runecrafting-planner .rcp-tracked-row { border-top: 1px solid var(--rcp-line); padding: 10px 0; }
+#runecrafting-planner .rcp-tracked-row .rcp-small { margin: 2px 0 7px; }
+#runecrafting-planner .rcp-tracked-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+#runecrafting-planner .rcp-tracked-actions label { flex: 1 1 170px; }
+#runecrafting-planner .rcp-tracked a { color: #ffb2d7; }
 #runecrafting-planner select[hidden]{display:none}
 #runecrafting-planner .rcp-custom{position:relative;min-width:0;flex:1}
 #runecrafting-planner .rcp-trigger{width:100%;padding:10px;border:1px solid #61546d;border-radius:8px;background:#11121b;color:#f7f4fa;font:inherit;text-align:left;cursor:pointer}
@@ -188,9 +185,16 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
         <select id="rcp-new-type"></select>
       </div>
       <button class="rcp-button" type="button" id="rcp-add-item">+ Add equipment</button>
+      <button class="rcp-button secondary" type="button" id="rcp-import-tracked" aria-expanded="false" aria-controls="rcp-tracked">Import tracked enchantments</button>
     </div>
+    <section class="rcp-tracked" id="rcp-tracked" aria-labelledby="rcp-tracked-heading" hidden>
+      <h3 id="rcp-tracked-heading">Tracked enchantments</h3>
+      <p class="rcp-small">Choose gear for each copy. Once you add one, changes to imported levels and this build’s gems update the tracker automatically.</p>
+      <div id="rcp-tracked-rows"></div>
+      <p class="rcp-small" id="rcp-tracked-status" role="status"></p>
+    </section>
     <div id="rcp-items" class="rcp-items"></div>
-    <div class="rcp-review-actions"><button type="button" class="rcp-button" id="rcp-open-review" aria-expanded="false" aria-controls="rcp-build-review">View Build Summary</button></div>
+    <div class="rcp-review-actions"><button type="button" class="rcp-button secondary" id="rcp-open-review" aria-expanded="false" aria-controls="rcp-build-review">View Build Summary</button></div>
     <section class="rcp-build-review" id="rcp-build-review" aria-label="Build summary" hidden>
       <div class="rcp-build-review-head"><div><h3>Build Summary</h3><p class="rcp-muted">Your equipment, enchantments, gem bonuses, and crafting requirements.</p></div><button type="button" class="rcp-button secondary" id="rcp-close-review">Back to Planner</button></div>
       <div id="rcp-review-content"></div>
@@ -200,9 +204,9 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
       <p class="rcp-muted" id="rcp-summary-note">Your totals update as you change your build.</p>
       <div id="rcp-runes" class="rcp-runes"></div><div id="rcp-gem-totals" class="rcp-gem-summary"></div>
       <div class="rcp-actions">
-        <button class="rcp-button" type="button" id="rcp-copy">Copy List</button><div class="rcp-build-actions"><button class="rcp-button" type="button" id="rcp-save-build">Save Build</button><button class="rcp-button" type="button" id="rcp-my-builds">My Builds</button><button class="rcp-button" type="button" id="rcp-share-build">Share Build</button></div>
+        <button class="rcp-button" type="button" id="rcp-copy" disabled>Copy List</button><div class="rcp-build-actions"><button class="rcp-button secondary" type="button" id="rcp-save-build" disabled>Save Build</button><button class="rcp-button secondary" type="button" id="rcp-my-builds">My Builds</button><button class="rcp-button secondary" type="button" id="rcp-share-build" disabled>Share Build</button></div>
       </div>
-      <p class="rcp-small" id="rcp-copy-status" role="status"></p><p id="rcp-build-status" role="status"></p><dialog id="rcp-build-dialog" aria-labelledby="rcp-build-title"><h3 id="rcp-build-title">My Builds</h3><p>Saved in this browser. Export your current build to back it up or move it to another device.</p><div id="rcp-saved-rows"></div><button class="rcp-button" id="rcp-export-build" type="button">Export current build</button><label>Import build file<input id="rcp-import-build" type="file" accept=".json,application/json"></label><button class="rcp-button secondary" id="rcp-close-builds" type="button">Close</button></dialog>
+      <p class="rcp-small" id="rcp-copy-status" role="status"></p><p id="rcp-build-status" role="status"></p><dialog id="rcp-build-dialog" aria-labelledby="rcp-build-title"><h3 id="rcp-build-title">My Builds</h3><p>Saved in this browser. Export your current build to back it up or move it to another device.</p><div id="rcp-saved-rows"></div><button class="rcp-button secondary" id="rcp-export-build" type="button">Export current build</button><label>Import build file<input id="rcp-import-build" type="file" accept=".json,application/json"></label><button class="rcp-button secondary" id="rcp-close-builds" type="button">Close</button></dialog>
     </section>
   </div>
 </div>
@@ -214,7 +218,7 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
   root.dataset.initialized = 'true';
   const $ = (id) => root.querySelector('#' + id);
   const runeNames = ['Aegis','Arcanum','Chills','Cinders','Echoes','Gusts','Kinesis','Moments','Mortus','Opulence','Sparks','Stones','Tides','Vitality','Void'];
-  const state = { items: [], nextId: 1 };
+  const state = { items: [], nextId: 1, sharing: false };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const formatDescription = (value,e) => window.SSSDescriptions.format(value,e,DATA.glossary);
   const makeOptions = (list, selected, placeholder) =>
@@ -357,15 +361,8 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
 
 
   const ARMOR_CAPS = {Helmets:3,Chestplates:8,Leggings:6,Boots:3};
-  const GEMS = [
-    {name:'Agility',effect:'+5% movement speed'},
-    {name:'Haste',effect:'+5% attack speed'},
-    {name:'Tenacity',effect:'+10% knockback resistance; +5% stun resistance'},
-    {name:'Vigor',effect:'+1 Max Health (½ heart)'},
-    {name:'Favor',effect:'+0.25 Luck'},
-    {name:'Preservation',effect:'+1 armor'},
-    {name:'Fortitude',effect:'+2 armor toughness'}
-  ];
+  const trackerAPI = window.SSSToolRequirements;
+  const GEMS = trackerAPI.gems;
   const STAT_GEMS = GEMS.slice(0,5);
   const hasGemSockets = item => Object.hasOwn(ARMOR_CAPS,item.type);
   function initGems(item) { item.gems=['','','','']; item.armorBase=''; item.toughnessBase=''; item.preservation=0; item.fortitude=0; item.armorGemsOpen=false; }
@@ -408,9 +405,15 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     return `<section class="rcp-gem-panel" aria-label="Gem socketing for ${esc(item.type)}"><h4>💎 Gem Socketing</h4><p class="rcp-small">${selected} / 4 stat sockets planned. Each stat gem uses one socket; repeat gems are allowed.</p><div class="rcp-gem-slots">${Array.from({length:4},(_,index)=>`<div><label for="rcp-gem-${item.id}-${index}">Socket ${index+1}</label><select id="rcp-gem-${item.id}-${index}" data-action="gem" data-item="${item.id}" data-index="${index}"><option value="">Empty socket</option>${STAT_GEMS.map(g=>`<option value="${g.name}" ${item.gems?.[index]===g.name?'selected':''}>${g.name} — ${g.effect}</option>`).join('')}</select></div>`).join('')}</div><details class="rcp-armor-gems" data-gem-item="${item.id}" ${item.armorGemsOpen?'open':''}><summary>Armor improvements (separate from sockets)</summary><p class="rcp-small">Preservation and Fortitude do not use stat sockets. Enter this piece’s current values before the planned gems. Upgrades stop at diamond quality: ${ARMOR_CAPS[item.type]} armor and 2 armor toughness for this piece.</p><div class="rcp-gem-slots">${field('armor-base','Current armor',item.armorBase,ARMOR_CAPS[item.type])}${field('toughness-base','Current armor toughness',item.toughnessBase,2)}${quantity('preservation','Preservation (+1 armor)')}${quantity('fortitude','Fortitude (+2 toughness)')}</div></details>${selected||item.preservation||item.fortitude?`<ul class="rcp-gem-effects">${gemEffects(gemCounts([item])).map(effect=>`<li>${effect}</li>`).join('')}</ul>`:''}<p class="rcp-small">This plans your desired setup. Removing existing gems in-game destroys them.</p></section>`;
   }
 
+  function createItem(type) {
+    const item={id:state.nextId++, type, enchants:[], editingType:false};
+    initGems(item);
+    state.items.push(item);
+    return item;
+  }
   function addItem(type) {
     if (!type || !DATA.items.includes(type)) return;
-    const item={id:state.nextId++, type, enchants:[], editingType:false}; initGems(item); state.items.push(item);
+    createItem(type);
     render();
     $('rcp-new-type').value = '';
     enhanceSelects();
@@ -424,6 +427,128 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     item.enchants.push({name:'', level:1});
     render();
   }
+
+  function trackerPanel() {
+    try { return window.parent.SSSTracker; } catch (_) { return null; }
+  }
+
+  function trackedEnchantments() {
+    const catalog = new Map(DATA.enchantments.map(e => [e.id, e]));
+    const rows = trackerPanel()?.enchantments();
+    return (rows ?? trackerAPI.read(catalog).enchantments).flatMap(row => {
+      const enchantment = catalog.get(row.id);
+      return enchantment && enchantment.costMode !== 'unknown'
+        ? [{ ...row, enchantment, level: trackerAPI.level(enchantment, row.level) }]
+        : [];
+    });
+  }
+
+  function trackedPlans() {
+    const rows = trackedEnchantments();
+    const planned = trackerAPI.plannedCopies(rows, state.items.flatMap(item => item.enchants));
+    return rows.map(row => ({ ...row, key: trackerAPI.rowKey(row), planned: planned.get(trackerAPI.rowKey(row)) }));
+  }
+
+  // Links belong to the active build only. Opening a saved or shared build
+  // never grants it permission to change the user's tracker.
+  function syncTracker(edit) {
+    const link = state.trackerLink;
+    if (!link) return;
+    const counts = gemCounts();
+    const panel = trackerPanel();
+    if (panel) {
+      panel.syncBuild(link, counts, edit);
+    } else {
+      const catalog = new Map(DATA.enchantments.map(e => [e.id, e]));
+      const tracked = trackerAPI.read(catalog);
+      const result = trackerAPI.syncBuild(tracked, catalog, link, counts, edit);
+      if (result.updated && !trackerAPI.save(tracked)) notice('Could not save tracker changes in this browser.');
+      if (result.error) notice(result.error);
+    }
+    if (!state.items.some(item => item.enchants.some(entry => entry.trackedId))) state.trackerLink = null;
+  }
+
+  function trackerChanged() {
+    if (state.trackerLink) {
+      const available = new Set(trackedEnchantments().map(trackerAPI.rowKey));
+      let linked = false;
+      for (const item of state.items) for (const entry of item.enchants) {
+        if (!entry.trackedId) continue;
+        if (available.has(trackerAPI.rowKey({ id: entry.trackedId, level: entry.level }))) linked = true;
+        else delete entry.trackedId;
+      }
+      if (!linked) state.trackerLink = null;
+    }
+    renderTracked();
+  }
+
+  function trackedTargets(enchantment) {
+    const existing = state.items.flatMap((item, i) => enchantment.items.includes(item.type) && canSelect(item, enchantment)
+      ? [{ value: 'item:' + item.id, label: item.type + ' (piece ' + (i + 1) + ')' }]
+      : []);
+    const types = DATA.items.filter(type => enchantment.items.includes(type));
+    return [
+      ...existing,
+      ...types.map(type => ({ value: 'new:' + type, label: 'New piece of equipment · ' + type })),
+    ];
+  }
+
+  function renderTracked() {
+    if ($('rcp-tracked').hidden) return;
+    const container = $('rcp-tracked-rows');
+    const selected = new Map([...container.querySelectorAll('select')].map(select => [select.dataset.trackedTarget, select.value]));
+    container.innerHTML = trackedPlans().map(row => {
+      const { enchantment, key, level, quantity, planned } = row;
+      const title = enchantment.name + (trackerAPI.maxLevel(enchantment) > 1 ? ' · Level ' + level : '');
+      if (planned >= quantity) {
+        return `<div class="rcp-tracked-row"><strong>${esc(title)}</strong><p class="rcp-small">${quantity} of ${quantity} planned</p></div>`;
+      }
+      const options = trackedTargets(enchantment);
+      const value = selected.get(key);
+      return `<div class="rcp-tracked-row">
+        <strong>${esc(title)}</strong><p class="rcp-small">${planned} of ${quantity} planned</p>
+        <div class="rcp-tracked-actions">
+          <label>Equipment for ${esc(enchantment.name)}<select data-tracked-target="${esc(key)}"><option value="">Choose equipment</option>${options.map(option => `<option value="${esc(option.value)}"${option.value === value ? ' selected' : ''}>${esc(option.label)}</option>`).join('')}</select></label>
+          <button class="rcp-button secondary" type="button" data-add-tracked="${esc(key)}" aria-label="Add ${esc(enchantment.name)} to build"${options.some(option => option.value === value) ? '' : ' disabled'}>Add to build</button>
+        </div>
+      </div>`;
+    }).join('') || '<p class="rcp-small">Track enchantments in <a href="/tools/#enchantment-tracker" target="_blank" rel="noopener">Interactive Tools</a> to import them here.</p>';
+  }
+
+  $('rcp-import-tracked').addEventListener('click', event => {
+    const section = $('rcp-tracked');
+    section.hidden = !section.hidden;
+    event.currentTarget.setAttribute('aria-expanded', String(!section.hidden));
+    renderTracked();
+  });
+  $('rcp-tracked-rows').addEventListener('change', event => {
+    if (!event.target.dataset.trackedTarget) return;
+    event.target.closest('.rcp-tracked-actions').querySelector('[data-add-tracked]').disabled = !event.target.value;
+  });
+  $('rcp-tracked-rows').addEventListener('click', event => {
+    const button = event.target.closest('[data-add-tracked]');
+    if (!button) return;
+    const select = button.closest('.rcp-tracked-actions').querySelector('select');
+    const row = trackedPlans().find(row => row.key === button.dataset.addTracked);
+    if (!row) return;
+    const { enchantment, level, quantity } = row;
+    if (row.planned >= quantity || !trackedTargets(enchantment).some(target => target.value === select.value)) {
+      $('rcp-tracked-status').textContent = 'Choose an available piece of equipment.';
+      renderTracked();
+      return;
+    }
+    const target = select.value.startsWith('new:')
+      ? createItem(select.value.slice(4))
+      : state.items.find(item => item.id === Number(select.value.slice(5)));
+    target.enchants.push({ name: enchantment.name, level, showDescription: false, trackedId: row.id });
+    state.trackerLink ??= { previous: {}, added: {} };
+    $('rcp-tracked-status').textContent = 'Added ' + enchantment.name + ' to ' + target.type + '.';
+    render();
+    const next = [...$('rcp-tracked-rows').querySelectorAll('select')].find(next => next.dataset.trackedTarget === row.key);
+    (next ?? $('rcp-import-tracked')).focus({ preventScroll: true });
+  });
+  document.addEventListener('sss:tracker-change', trackerChanged);
+  window.addEventListener('storage', event => { if (event.key === trackerAPI.key || event.key === null) trackerChanged(); });
   let menuId = 0;
   function enhanceSelects() {
     root.querySelectorAll('select').forEach(select => {
@@ -473,7 +598,8 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
   }
   document.addEventListener('click',ev=>{if(!ev.target.closest('.rcp-custom'))root.querySelectorAll('.rcp-menu').forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute('aria-expanded','false');});});
 
-  function render() {
+  function render(levelEdit) {
+    syncTracker(levelEdit);
     const envyCategory = envyTargetCategory(state.items);
     const targets = envyTargets(envyCategory);
     clearUnavailableEnvyTargets(state.items, targets);
@@ -517,6 +643,8 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
       }).join('');
     }
     enhanceSelects();
+    renderTracked();
+    syncBuildActions();
     const requirements = buildRuneRequirements();
     renderTotals(requirements);
     if (state.reviewOpen) renderReview(requirements);
@@ -590,11 +718,17 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     const used = runeNames.filter(r=>totals[r]>0);
     $('rcp-runes').innerHTML = used.length ? used.map(r=>`<div class="rcp-rune"><span>${esc(r)}</span><strong>${totals[r]}</strong></div>`).join('') : '<p class="rcp-empty">Add a rune-cost enchantment to see the rune totals. Free enchantments do not add to the total.</p>';
   }
+  function syncBuildActions() {
+    const empty = state.items.length === 0;
+    $('rcp-copy').disabled = empty;
+    $('rcp-save-build').disabled = empty;
+    $('rcp-share-build').disabled = empty || state.sharing;
+  }
   $('rcp-new-type').addEventListener('change', () => {
     $('rcp-add-item').disabled = !$('rcp-new-type').value;
   });
   $('rcp-add-item').addEventListener('click',()=>addItem($('rcp-new-type').value));
-  $('rcp-reset').addEventListener('click',()=>{state.items=[];state.nextId=1;render();});
+  $('rcp-reset').addEventListener('click',()=>{state.items=[];state.nextId=1;state.trackerLink=null;render();});
   $('rcp-items').addEventListener('toggle',ev=>{ const id=ev.target.dataset?.gemItem; const item=state.items.find(i=>i.id===Number(id)); if(item)item.armorGemsOpen=ev.target.open; },true);
   $('rcp-items').addEventListener('change',ev=>{
     const el=ev.target, action=el.dataset.action, itemId=Number(el.dataset.item); const focusId=el.id;
@@ -614,7 +748,7 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     } else if (action==='enchant') {
       const entry=item.enchants[Number(el.dataset.index)];
       if (entry && el.value !== entry.name && (el.value === '' || suggestions(item,Number(el.dataset.index)).some(e=>e.name===el.value))) {
-        entry.name=el.value; entry.level=1; entry.showDescription=false; delete entry.envyTarget; render();
+        entry.name=el.value; entry.level=1; entry.showDescription=false; delete entry.envyTarget; delete entry.trackedId; render();
       }
     } else if (action==='envy-target') {
       const entry=item.enchants[Number(el.dataset.index)];
@@ -625,7 +759,11 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
       }
     } else if (action==='level') {
       const entry=item.enchants[Number(el.dataset.index)];
-      if (entry) { entry.level=Number(el.value); render(); }
+      if (entry) {
+        const from = entry.level;
+        entry.level = Number(el.value);
+        render(entry.trackedId ? { id: entry.trackedId, from, to: entry.level } : undefined);
+      }
     }
     if(focusId && $(focusId))$(focusId).focus({preventScroll:true});
   });
@@ -699,7 +837,7 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     }
     for(const target of clearUnavailableEnvyTargets(items))warnings.push(`${target}: unavailable Envy target for this build.`);
     if(state.items.length&&!confirm('Replace the current build? Save it first if you want to keep it.'))return false;
-    state.items=items;state.nextId=items.length+1;render();notice(warnings.length?'Build loaded with changes: '+warnings.join(' '):'Build loaded.');return true;
+    state.trackerLink=null;state.items=items;state.nextId=items.length+1;render();notice(warnings.length?'Build loaded with changes: '+warnings.join(' '):'Build loaded.');return true;
   }
   function saveCurrent(){try{if(!state.items.length)return notice('Add equipment before saving.');const name=prompt('Name this build:');if(!name?.trim())return;const records=readSaves();records.push({id:crypto.randomUUID(),name:name.trim().slice(0,100),build:snapshot()});writeSaves(records);notice('Build saved in this browser.');}catch(e){notice('Could not save in this browser. Use Export in My Builds to keep a file backup.');}}
   function showSaves(){try{const records=readSaves();$('rcp-saved-rows').innerHTML=records.length?records.map((r,i)=>`<div class="rcp-saved-row"><strong>${esc(r.name)}</strong> ${['Load','Rename','Duplicate','Delete'].map(action=>`<button type="button" class="rcp-button secondary" data-saved-action="${action}" data-saved-index="${i}">${action}</button>`).join('')}</div>`).join(''):'<p>No saved builds yet.</p>';}catch(e){$('rcp-saved-rows').textContent='Browser saves are unavailable. You can still export or import a build.';}}
@@ -717,11 +855,13 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
   $('rcp-export-build').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='silver-springs-build.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   $('rcp-import-build').onchange=async ev=>{const file=ev.target.files[0];if(!file)return;try{if(file.size>200000)throw Error('Build file is too large.');if(loadBuild(JSON.parse(await file.text())))$('rcp-build-dialog').close();}catch(e){notice(e.message);}ev.target.value='';};
   $('rcp-share-build').onclick=async()=>{
-    const button=$('rcp-share-build');if(!state.items.length)return notice('Add equipment before sharing.');button.disabled=true;notice('Creating share link…');
+    if(!state.items.length)return notice('Add equipment before sharing.');
+    if(state.sharing)return;
+    state.sharing=true;syncBuildActions();notice('Creating share link…');
     try{const response=await fetch('/api/builds',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot())});const result=await response.json();if(!response.ok)throw Error(result.error||'Unable to share build.');
       try{await navigator.clipboard.writeText(result.url);notice('Short build link copied! Anyone with the link can open their own copy.');}
       catch{notice('Your build link: '+result.url);}
-    }catch(e){notice(e.message+' You can still export a file from My Builds.');}finally{button.disabled=false;}
+    }catch(e){notice(e.message+' You can still export a file from My Builds.');}finally{state.sharing=false;syncBuildActions();}
   };
   async function openSharedBuild(){if(location.hash.startsWith('#shared=')){try{const id=location.hash.slice(8);if(!/^[a-f0-9]{24}$/.test(id))throw Error('Invalid build link.');const response=await fetch('/api/builds/'+id);const build=await response.json();if(!response.ok)throw Error(build.error);loadBuild(build);}catch(e){notice('Unable to open shared build: '+e.message);}return;}if(!location.hash.startsWith('#build='))return;try{const encoded=location.hash.slice(7);if(encoded.length>270000)throw Error('Build link is too large.');const bytes=Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));loadBuild(JSON.parse(new TextDecoder().decode(bytes)));}catch(e){notice('Unable to open shared build: '+e.message);}}
 

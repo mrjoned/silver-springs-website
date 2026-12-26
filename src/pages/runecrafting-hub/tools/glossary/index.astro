@@ -1,5 +1,6 @@
 ---
 import { glossaryEntries } from '../../../../lib/site-catalogs.js';
+import { versionedAsset } from '../../../../lib/game-catalogs.js';
 
 const legacyNames = new Map([
   ['arcanumbonus', 'Arcanum Bonus'],
@@ -23,6 +24,7 @@ const terms = glossaryEntries().map(({ key, name, description, glossaryDescripti
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Runecrafting Glossary</title>
+    <link rel="stylesheet" href={versionedAsset('/assets/tool-theme.css')} />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" />
   </head>
   <body>
@@ -96,6 +98,7 @@ const terms = glossaryEntries().map(({ key, name, description, glossaryDescripti
     border: 1px solid #343342;
     border-radius: 14px;
   }
+  html[data-tools-embedded] main { background: transparent; border: 0; }
 
   h1 {
     margin: 0 0 1.15rem;
