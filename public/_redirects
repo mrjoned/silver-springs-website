@@ -3,5 +3,11 @@
 /custom-content/ /content-overview/ 301
 /content-overview-test /content-overview/ 301
 /content-overview-test/ /content-overview/ 301
-/test-2 /runecrafting-hub/ 301
-/test-2/ /runecrafting-hub/ 301
+/test-2 /tools/ 301
+/test-2/ /tools/ 301
+/runecrafting-hub /tools/ 301
+/runecrafting-hub/ /tools/ 301
+/runecrafting-hub/index.html /tools/ 301
+/runecrafting-hub/tools /tools/ 301
+/runecrafting-hub/tools/ /tools/ 301
+/runecrafting-hub/tools/index.html /tools/ 301

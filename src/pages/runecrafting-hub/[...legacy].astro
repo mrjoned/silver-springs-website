@@ -1,0 +1,22 @@
+---
+export function getStaticPaths() {
+  return [
+    { params: { legacy: undefined } },
+    { params: { legacy: 'tools' } },
+  ];
+}
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Interactive Tools · Silver Springs Survival</title>
+    <script is:inline>
+      location.replace('/tools/' + location.search + location.hash);
+    </script>
+  </head>
+  <body>
+    <p><a href="/tools/">Open Interactive Tools</a></p>
+  </body>
+</html>

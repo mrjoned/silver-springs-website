@@ -101,7 +101,7 @@ assert.match(richGuide,/data-explanation="Halts an enemy/);
 assert(!richGuide.includes('<img src=x'));
 // The page resolves the separately rendered Tome table before catalog tokens.
 const overview=renderOverview(readFileSync('src/content/pages/content-overview.html','utf8').replace('__SSS_TOME_SPELL_TABLE__',''),catalog);
-assert(!overview.includes('__SSS_'));assert(!overview.includes('srcdoc='));assert(overview.includes('src="/valor-shop/"'));
+assert(!overview.includes('__SSS_'));assert(!overview.includes('srcdoc='));assert(overview.includes('href="/tools/#valor"'));assert(!overview.includes('src="/valor-shop/"'));
 // Validation is independent of fixed record counts and supports drafts with incomplete fields.
 const fixture=mkdtempSync(join(tmpdir(),'sss-catalog-test-'));
 try{
