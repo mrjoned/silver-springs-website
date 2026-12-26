@@ -12,8 +12,8 @@ const sandbox = {
 runInNewContext(readFileSync('public/assets/tool-requirements.js', 'utf8'), sandbox);
 const api = sandbox.SSSToolRequirements;
 const catalog = new Map([
-  ['runic', { id: 'runic', source: 'Runecrafted', costRule: 'per-level', maxLevel: 3, runes: ['Void', 'Void', 'Tides', 'Aegis', 'Aegis'] }],
-  ['upgrade', { id: 'upgrade', source: 'Runecrafted', costRule: 'once', maxLevel: 5, runes: ['Aegis', 'Aegis', 'Tides', 'Void', 'Stones'] }],
+  ['runic', { id: 'runic', name: 'Runic', source: 'Runecrafted', costRule: 'per-level', maxLevel: 3, runes: ['Void', 'Void', 'Tides', 'Aegis', 'Aegis'] }],
+  ['upgrade', { id: 'upgrade', name: 'Upgrade', source: 'Runecrafted', costRule: 'once', maxLevel: 5, runes: ['Aegis', 'Aegis', 'Tides', 'Void', 'Stones'] }],
   ['vanilla', { id: 'vanilla', source: 'Vanilla', costMode: 'free', costRule: 'free', maxLevel: 4, runes: [] }],
 ]);
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -61,6 +61,47 @@ const plans = state.enchantments.slice(0, 2).map(row => ({ ...row, enchantment: 
 const piece = { name: 'Runic', level: 3 };
 assert.deepEqual([...api.plannedCopies(plans, [piece]).values()], [1, 0]);
 assert.deepEqual([...api.plannedCopies(plans, [piece, { ...piece, level: 1 }]).values()], [1, 1]);
+
+// The planner should only offer unassigned copies, without consuming the wishlist.
+const planner = readFileSync('src/catalog-templates/hub_build_planner.html', 'utf8');
+const imports = [{ ...plans[0], quantity: 2 }, plans[1]];
+const gear = [{ enchants: [piece] }, { enchants: [{ ...piece, level: 1 }] }];
+const pending = runInNewContext(
+  planner.slice(planner.indexOf('  function pendingImports('), planner.indexOf('  function syncTracker(')) + '\npendingImports',
+  { trackedEnchantments: () => imports, trackerAPI: api,
+    buildRuneRequirements: () => ({ recipes: gear.flatMap(item => item.enchants) }) },
+);
+assert.deepEqual(plain(pending()).map(row => [row.level, row.planned, row.quantity]), [[3, 1, 2]]);
+gear.push({ enchants: [piece] });
+assert.equal(pending().length, 0);
+imports.push({ id: 'upgrade', enchantment: { name: 'Upgrade' }, level: 1, quantity: 1 });
+assert.deepEqual(plain(pending()).map(row => row.id), ['upgrade']);
+gear.pop();
+assert.deepEqual(plain(pending()).map(row => row.id), ['runic', 'upgrade']);
+assert.deepEqual(imports.map(row => row.quantity), [2, 1, 1]);
+
+const wishlist = {
+  enchantments: [{ id: 'runic', level: 1, quantity: 1, acquired: true }],
+  gems: [{ name: 'Vigor', quantity: 1 }, { name: 'Fortitude', quantity: 2 }],
+};
+const direct = { id: 'runic', name: 'Runic', level: 3, donor: false };
+const donor = { id: 'upgrade', name: 'Upgrade', level: 1, donor: true };
+const plannedBuild = { recipes: [direct, donor, { ...donor, donor: false }], gems: { Vigor: 2, Haste: 1 } };
+const before = plain(wishlist);
+const extras = api.buildExtras(wishlist, catalog, plannedBuild);
+assert.equal(extras.find(row => row.id === 'runic').covered, 1);
+assert.equal(extras.filter(row => row.donor).length, 1);
+assert.deepEqual(plain(api.totals(wishlist, catalog, extras)), {
+  runes: [['Aegis', 10], ['Stones', 2], ['Tides', 5], ['Void', 8]],
+  gems: [['Haste', 1], ['Vigor', 2], ['Fortitude', 2]],
+});
+assert.deepEqual(plain(api.buildExtras(wishlist, catalog, { recipes: [{ ...direct, level: 1 }], gems: { Vigor: 1 } })), []);
+assert.deepEqual(plain(api.buildExtras(wishlist, catalog, { recipes: [], gems: {} })), []);
+assert.deepEqual(wishlist, before);
+assert.equal(api.buildExtras({ enchantments: [], gems: [] }, catalog, {
+  recipes: [direct, direct], gems: {},
+})[0].quantity, 2);
+
 assert.equal(sync({ Vigor: 1 }).updated, false);
 sync({ Vigor: 5, Preservation: 3, Haste: 2 }, edit(1, 2));
 assert.equal(state.enchantments[1].acquired, false);

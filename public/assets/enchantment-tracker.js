@@ -18,7 +18,10 @@
   const panel = $('tracker-panel');
   const search = $('tracker-search');
   const list = $('tracker-list');
+  const buildItems = $('tracker-build-items');
   let state = api.read(catalog);
+  let build = { recipes: [], gems: {} };
+  let extras = [];
 
   const isTracked = id => state.enchantments.some(row => row.id === id);
   const status = message => { $('tracker-status').textContent = message; };
@@ -82,21 +85,48 @@
       : '<p>None needed.</p>');
   }
 
+  function buildLabel(row) {
+    if (!row.id) return row.name + ' gem';
+    const level = api.maxLevel(catalog.get(row.id)) > 1 ? ' ' + roman(row.level) : '';
+    const upgrade = row.covered ? ' ' + roman(row.covered) + ' →' : '';
+    return row.name + upgrade + level + (row.donor ? ' (Envy)' : '');
+  }
+
   function render() {
-    const rows = [...state.enchantments, ...state.gems];
-    const acquired = rows.filter(row => row.acquired).length;
-    $('tracker-count').textContent = acquired ? `${acquired}/${rows.length} acquired` : `${rows.length} tracked`;
-    list.innerHTML = state.enchantments.map(row => itemMarkup(row, 'enchantment')).join('') +
-      state.gems.map(row => itemMarkup(row, 'gem')).join('') ||
+    const previous = new Map(extras.map(row => [row.key, row]));
+    extras = api.buildExtras(state, catalog, build);
+    for (const row of extras) {
+      const old = previous.get(row.key);
+      row.acquired = Boolean(old?.acquired && old.quantity >= row.quantity);
+    }
+    const hasItems = state.enchantments.length || state.gems.length || extras.length;
+    list.innerHTML = hasItems ? state.enchantments.map(row => itemMarkup(row, 'enchantment')).join('') +
+      state.gems.map(row => itemMarkup(row, 'gem')).join('') :
       '<p>Track an enchantment from this search, the Lexicon, or the Equipment Guide. Add gems by type.</p>';
-    const { runes, gems } = api.totals(state, catalog);
-    $('tracker-totals').innerHTML = totalsMarkup('Runes', runes) + totalsMarkup('Gems', gems) +
-      (acquired ? '<p>Totals include checked-off items.</p>' : '');
-    $('tracker-copy').disabled = !rows.length;
-    $('tracker-clear').disabled = !rows.length;
+    $('tracker-build').hidden = !extras.length;
+    buildItems.innerHTML = extras.map((row, index) =>
+      `<label><input type="checkbox" data-extra="${index}"${row.acquired ? ' checked' : ''}><span>${escape(buildLabel(row))}</span><strong>×${row.quantity}</strong></label>`
+    ).join('');
+    renderTotals();
+    $('tracker-copy').disabled = !hasItems;
+    $('tracker-clear').disabled = !state.enchantments.length && !state.gems.length;
     renderMatches();
     for (const { doc } of sourceDocuments.values()) syncTrackButtons(doc);
   }
+
+  function renderTotals() {
+    const rows = [...state.enchantments, ...state.gems, ...extras];
+    const acquired = rows.filter(row => row.acquired).length;
+    $('tracker-count').textContent = acquired ? `${acquired}/${rows.length} acquired` : `${rows.length} tracked`;
+    const { runes, gems } = api.totals(state, catalog, extras);
+    $('tracker-totals').innerHTML = totalsMarkup('Runes', runes) + totalsMarkup('Gems', gems) +
+      (acquired ? '<p>Totals include checked-off items.</p>' : '');
+  }
+
+  buildItems.addEventListener('change', event => {
+    extras[event.target.dataset.extra].acquired = event.target.checked;
+    renderTotals();
+  });
 
   function changed(message, info) {
     const saved = api.save(state);
@@ -202,16 +232,21 @@
   });
 
   $('tracker-copy').addEventListener('click', async () => {
-    const { runes, gems } = api.totals(state, catalog);
+    const { runes, gems } = api.totals(state, catalog, extras);
     const names = state.enchantments.map(row => {
       const entry = catalog.get(row.id);
       const selectedLevel = api.maxLevel(entry) > 1 ? ' ' + roman(row.level) : '';
       return `[${row.acquired ? 'x' : ' '}] ${entry.name}${selectedLevel} ×${row.quantity}`;
     });
+    for (const row of extras.filter(row => row.id)) {
+      names.push(`[${row.acquired ? 'x' : ' '}] ${buildLabel(row)} ×${row.quantity}`);
+    }
     const lines = rows => rows.length ? rows.map(([name, quantity]) => name + ': ' + quantity) : ['None'];
     const text = ['Enchantment tracker', '', 'Enchantments', ...(names.length ? names : ['None']),
-      '', 'Total runes', ...lines(runes), '', 'Gems', ...(gems.length ? state.gems.map(row =>
-        `[${row.acquired ? 'x' : ' '}] ${row.name}: ${row.quantity}`) : ['None'])].join('\n');
+      '', 'Total runes', ...lines(runes), '', 'Gems', ...(gems.length ? gems.map(([name, count]) => {
+        const acquired = [...state.gems, ...extras].filter(row => !row.id && row.name === name).every(row => row.acquired);
+        return `[${acquired ? 'x' : ' '}] ${name}: ${count}`;
+      }) : ['None'])].join('\n');
     let copied = false;
     try {
       await navigator.clipboard.writeText(text);
@@ -228,9 +263,9 @@
     status(copied ? 'List copied.' : 'Copy is unavailable in this browser.');
   });
   $('tracker-clear').addEventListener('click', () => {
-    if (!confirm('Clear all tracked enchantments and gems?')) return;
+    if (!confirm('Clear your wishlist? Items required by your current build will still appear.')) return;
     state = { enchantments: [], gems: [] };
-    changed('Tracker cleared.');
+    changed('Wishlist cleared.');
     search.focus({ preventScroll: true });
   });
 
@@ -248,6 +283,13 @@
     return result;
   }
 
-  window.SSSTracker = { connectSource, show, syncBuild, enchantments: () => state.enchantments.map(row => ({ ...row })) };
+  function setBuild(recipes, gems) {
+    const next = { recipes: recipes.filter(row => catalog.has(row.id)), gems };
+    if (JSON.stringify(next) === JSON.stringify(build)) return;
+    build = next;
+    render();
+  }
+
+  window.SSSTracker = { connectSource, show, syncBuild, setBuild, enchantments: () => state.enchantments.map(row => ({ ...row })) };
   render();
 })();

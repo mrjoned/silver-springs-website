@@ -61,6 +61,9 @@ const marsRequirements=context.buildRuneRequirements();
 assert.deepEqual({...marsRequirements.totals},{Aegis:0,Arcanum:1,Gusts:1,Mortus:0,Opulence:1,Stones:1,Vitality:5,Void:6});
 assert.equal(marsRequirements.equippedCount,2);
 assert.equal(marsRequirements.donorCount,1);
+assert.deepEqual(Array.from(marsRequirements.recipes, r => [r.name, r.donor]), [
+  ['Paradigm of Envy', false], ['Avatar of Bats', true], ['Aphelion of Mars', false],
+]);
 
 const elytra={type:'Elytra',enchants:[{name:'Avatar of Bats',level:1}]};
 assert(context.loadBuild({version:1,items:[avatarHelm,boots,elytra]}));

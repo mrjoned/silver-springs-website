@@ -24,6 +24,11 @@ const entries = enchantmentData().enchantments.map(({ id, name, description, sou
         </div>
       </form>
       <div id="tracker-list"></div>
+      <section id="tracker-build" aria-labelledby="tracker-build-title" hidden>
+        <h2 id="tracker-build-title">From this build</h2>
+        <p>Extra items needed for your current gear. Edit them in Build Planner.</p>
+        <div id="tracker-build-items"></div>
+      </section>
       <section aria-labelledby="tracker-requirements">
         <h2 id="tracker-requirements">Total requirements</h2>
         <div id="tracker-totals"></div>
@@ -113,6 +118,18 @@ const entries = enchantmentData().enchantments.map(({ id, name, description, sou
     margin-bottom: 7px;
     padding: 7px 8px;
   }
+  .enchantment-tracker #tracker-list:empty { display: none; }
+  .enchantment-tracker #tracker-build-items label {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    border-bottom: 1px solid var(--tool-line);
+    padding: 6px 0;
+    color: var(--tool-text);
+    overflow-wrap: anywhere;
+  }
+  .enchantment-tracker #tracker-build-items span { flex: 1; }
+  .enchantment-tracker #tracker-build-items input:checked + span { text-decoration: line-through; color: var(--tool-muted); }
   .enchantment-tracker .tracker-entry-title { align-items: start; display: flex; gap: 6px; justify-content: space-between; }
   .enchantment-tracker .tracker-entry-title label { align-items: baseline; color: inherit; cursor: pointer; display: flex; gap: 6px; }
   .enchantment-tracker .tracker-entry-title button { min-height: 30px; padding: 0 7px; }

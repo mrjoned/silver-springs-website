@@ -108,21 +108,48 @@
     return { updated };
   }
 
-  // Allocate higher levels first so a single equipped copy never satisfies two rows.
-  function plannedCopies(rows, equipped) {
+  // Match the highest wishlist levels first. Each build recipe can cover one copy.
+  function allocateCopies(rows, equipped) {
     const remaining = new Map();
     for (const entry of equipped) {
       if (!remaining.has(entry.name)) remaining.set(entry.name, []);
-      remaining.get(entry.name).push(entry.level);
+      remaining.get(entry.name).push(entry);
     }
-    for (const levels of remaining.values()) levels.sort((a, b) => a - b);
-    const result = new Map();
+    for (const entries of remaining.values()) entries.sort((a, b) => a.level - b.level);
+    const planned = new Map();
+    const extras = [];
     for (const row of [...rows].sort((a, b) => b.level - a.level)) {
-      const levels = remaining.get(row.enchantment.name) || [];
-      const first = levels.findIndex(value => value >= row.level);
-      result.set(rowKey(row), first < 0 ? 0 : levels.splice(first, row.quantity).length);
+      const entries = remaining.get(row.enchantment.name) || [];
+      const first = entries.findIndex(entry => entry.level >= row.level);
+      const matches = first < 0 ? [] : entries.splice(first, row.quantity);
+      planned.set(rowKey(row), matches.length);
+      for (const entry of matches) {
+        if (entry.level > row.level) extras.push({ ...entry, covered: row.level });
+      }
     }
-    return result;
+    return { planned, extras: extras.concat(...remaining.values()) };
+  }
+
+  function plannedCopies(rows, equipped) {
+    return allocateCopies(rows, equipped).planned;
+  }
+
+  // Build-only requirements never become wishlist imports or browser saves.
+  function buildExtras(state, catalog, build) {
+    const rows = state.enchantments.map(row => ({ ...row, enchantment: catalog.get(row.id) }));
+    const { extras } = allocateCopies(rows, build.recipes);
+    const groups = new Map();
+    for (const entry of extras) {
+      const key = rowKey(entry) + ':' + (entry.covered || 0) + ':' + (entry.donor ? 'envy' : 'gear');
+      if (!groups.has(key)) groups.set(key, { ...entry, key, quantity: 0 });
+      groups.get(key).quantity++;
+    }
+    for (const { name } of gems) {
+      const tracked = state.gems.find(row => row.name === name)?.quantity || 0;
+      const quantity = (build.gems[name] || 0) - tracked;
+      if (quantity > 0) groups.set(name, { key: name, name, quantity });
+    }
+    return [...groups.values()];
   }
 
   function addRunes(totals, enchantment, targetLevel, copies = 1) {
@@ -131,21 +158,26 @@
     for (const rune of enchantment.runes || []) totals.set(rune, (totals.get(rune) || 0) + count);
   }
 
-  function totals(state, catalog) {
+  function totals(state, catalog, extras = []) {
     const runes = new Map();
     for (const row of state.enchantments) {
       const enchantment = catalog.get(row.id);
       if (enchantment) addRunes(runes, enchantment, row.level, row.quantity);
     }
+    for (const row of extras) {
+      if (row.id) addRunes(runes, catalog.get(row.id), row.level - (row.covered || 0), row.quantity);
+    }
     return {
       runes: [...runes].sort(([a], [b]) => a.localeCompare(b)),
       gems: gems.flatMap(gem => {
         const row = state.gems.find(row => row.name === gem.name);
-        return row ? [[gem.name, row.quantity]] : [];
+        const extra = extras.find(item => !item.id && item.name === gem.name);
+        const count = (row?.quantity || 0) + (extra?.quantity || 0);
+        return count ? [[gem.name, count]] : [];
       }),
     };
   }
 
   globalThis.SSSToolRequirements = { key, gems, quantity, maxLevel, level, read, save, addRunes, totals,
-    rowKey, moveLevel, syncBuild, plannedCopies };
+    rowKey, moveLevel, syncBuild, plannedCopies, buildExtras };
 })();
