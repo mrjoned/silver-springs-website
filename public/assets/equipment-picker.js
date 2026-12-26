@@ -115,5 +115,5 @@
     };
   }
 
-  window.SSSEquipmentPicker = { mount };
+  window.SSSEquipmentPicker = { mount, groups };
 })();

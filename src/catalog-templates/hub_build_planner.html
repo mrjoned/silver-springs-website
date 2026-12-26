@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Runecrafting Build Planner V14</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"><script src="/assets/hub-data.js"></script><script src="/vendor/marked-17.0.5.umd.js"></script><script src="/assets/description-format.js"></script><link rel="stylesheet" href="/assets/description-format.css"><link rel="stylesheet" href="/assets/tool-theme.css"><script src="/assets/tool-requirements.js"></script></head><body style="margin:0;padding:12px;background:#090a10">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Runecrafting Build Planner V14</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"><script src="/assets/hub-data.js"></script><script src="/vendor/marked-17.0.5.umd.js"></script><script src="/assets/description-format.js"></script><link rel="stylesheet" href="/assets/description-format.css"><link rel="stylesheet" href="/assets/tool-theme.css"><script src="/assets/equipment-picker.js"></script><script src="/assets/tool-requirements.js"></script></head><body style="margin:0;padding:12px;background:#090a10">
 <!-- Runecrafting Build Planner — prototype generated from your CSV.
      Squarespace embed guidance will depend on whether your plan/editor allows scripts in Code Blocks. -->
 <div id="runecrafting-planner" class="rcp">
@@ -17,6 +17,20 @@
      #runecrafting-planner .rcp-button.secondary:not(:disabled):hover { background:var(--tool-hover); border-color:var(--tool-accent); }
      #runecrafting-planner .rcp-button.danger { background:#7f1d1d; border-color:#991b1b; color:white; }
     #runecrafting-planner .rcp-controls { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:18px; }
+    #rcp-choose { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    #rcp-choose::after { content:"▾"; color:var(--tool-accent); }
+    #rcp-choose[aria-expanded="true"]::after { transform:rotate(180deg); }
+    #rcp-choose:hover { border-color:var(--tool-accent); }
+    #rcp-picker { margin:-6px 0 18px; }
+    #rcp-picker .equipment-selection { display:none; }
+    #rcp-picker .equipment-types { grid-template-columns:repeat(auto-fit,minmax(min(100%,106px),1fr)); }
+    #rcp-picker .equipment-types button { padding-inline:6px; }
+    @media(min-width:521px) and (max-width:789px) {
+      #rcp-picker .equipment-types:has(:nth-child(7)) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    }
+    @media(max-width:520px) {
+      #rcp-picker .equipment-types { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
     #runecrafting-planner label { display:block; font-size:.86rem; color:var(--rcp-muted); margin-bottom:5px; }
     #runecrafting-planner select, #runecrafting-planner input { width:100%; min-width:0; padding:10px; border-radius:8px; border:1px solid #61546d; background:#11121b; color:#f7f4fa; font:inherit; }
     /* Match the browser's native dropdown highlight to the dark UI.
@@ -168,6 +182,10 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
 @media(max-width:640px) {
   #runecrafting-planner .rcp-build-actions { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   #runecrafting-planner .rcp-build-actions .rcp-button { padding-inline:6px; }
+  #runecrafting-planner .rcp-controls { grid-template-columns:minmax(0,1fr) auto; }
+  #rcp-import-tracked { grid-column:1/-1; }
+  #rcp-add-item span { display:none; }
+  #rcp-choose { min-height:46px; }
 }
 #runecrafting-planner dialog{background:#171923;color:#f7f4fa;border:1px solid #61546d;border-radius:12px;max-width:700px;width:90%;max-height:85vh;overflow:auto}#runecrafting-planner dialog::backdrop{background:#000a}#runecrafting-planner .rcp-saved-row{padding:12px 0;border-bottom:1px solid #343342;display:flex;gap:8px;flex-wrap:wrap;align-items:center}#runecrafting-planner .rcp-saved-row strong{flex:1 1 180px}</style>
   <div class="rcp-shell">
@@ -184,12 +202,12 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     <dialog id="rcp-build-dialog" aria-labelledby="rcp-build-title"><h3 id="rcp-build-title">My Builds</h3><p>Saved in this browser. Export your current build to back it up or move it to another device.</p><div id="rcp-saved-rows"></div><button class="rcp-button secondary" id="rcp-export-build" type="button">Export current build</button><label>Import build file<input id="rcp-import-build" type="file" accept=".json,application/json"></label><button class="rcp-button secondary" id="rcp-close-builds" type="button">Close</button></dialog>
     <div class="rcp-controls">
       <div class="rcp-field">
-        <label for="rcp-new-type">Equipment type</label>
-        <select id="rcp-new-type"></select>
+        <button id="rcp-choose" class="rcp-trigger" type="button" aria-controls="rcp-picker" aria-expanded="true">Choose equipment</button>
       </div>
-      <button class="rcp-button" type="button" id="rcp-add-item">+ Add equipment</button>
+      <button class="rcp-button" type="button" id="rcp-add-item" aria-label="+ Add equipment" disabled>+ Add<span> equipment</span></button>
       <button class="rcp-button secondary" type="button" id="rcp-import-tracked" aria-expanded="false" aria-controls="rcp-tracked" hidden>Import tracked enchantments</button>
     </div>
+    <div id="rcp-picker"></div>
     <section class="rcp-tracked" id="rcp-tracked" aria-labelledby="rcp-tracked-heading" hidden>
       <h3 id="rcp-tracked-heading">Tracked enchantments</h3>
       <p class="rcp-small">Choose gear for each copy. Once you add one, changes to imported levels and this build’s gems update the tracker automatically.</p>
@@ -228,13 +246,8 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
   const makeOptions = (list, selected, placeholder) =>
     (placeholder ? `<option value="">${esc(placeholder)}</option>` : '') +
     list.map(v => `<option value="${esc(v)}" ${String(v)===String(selected)?'selected':''}>${esc(v)}</option>`).join('');
-  // Equipment categories apply to both Add Equipment and Change Equipment.
-  // Items not yet categorized in this version appear in Other Equipment.
-  const equipmentGroups = [
-    ['Armor', ['Helmets','Chestplates','Leggings','Boots','Elytra','Shields']],
-    ['Weapons', ['Swords','Axes','Spears','Maces','Tridents','Bows','Crossbows']],
-    ['Tools', ['Pickaxes','Shovels','Hoes','Fishing Rods','Shears','Flint and Steel','Spyglass','Goat Horns']]
-  ];
+  // Changing existing gear stays local to that piece, even when the shared selection changes.
+  const equipmentGroups = Object.entries(window.SSSEquipmentPicker.groups);
   const makeEquipmentOptions = (items, selected) => {
     const known = new Set();
     const html = equipmentGroups.map(([label, types]) => {
@@ -415,13 +428,31 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     state.items.push(item);
     return item;
   }
+  const chooser = $('rcp-choose');
+  const pickerRoot = $('rcp-picker');
+  const picker = window.SSSEquipmentPicker.mount(pickerRoot, selectEquipment);
+  function selectEquipment(type) {
+    state.selection = type;
+    chooser.textContent = type || 'Choose equipment';
+    chooser.setAttribute('aria-label', type ? 'Equipment type: ' + type : 'Choose equipment');
+    $('rcp-add-item').disabled = !type;
+  }
+  function showEquipment(open) {
+    pickerRoot.hidden = !open;
+    chooser.setAttribute('aria-expanded', String(open));
+  }
+  chooser.addEventListener('click', () => showEquipment(pickerRoot.hidden));
+  pickerRoot.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    showEquipment(false);
+    chooser.focus();
+  });
+  selectEquipment(picker.update(DATA));
   function addItem(type) {
     if (!type || !DATA.items.includes(type)) return;
     createItem(type);
     render();
-    $('rcp-new-type').value = '';
-    enhanceSelects();
-    $('rcp-add-item').disabled = true;
+    showEquipment(false);
   }
   function addEnchant(itemId) {
     const item = state.items.find(i=>i.id===itemId);
@@ -562,7 +593,7 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     render();
     const remaining = [...$('rcp-tracked-rows').querySelectorAll('select')];
     const next = remaining.find(next => next.dataset.trackedTarget === row.key) ?? remaining[0];
-    (next ?? $('rcp-new-type').nextElementSibling.querySelector('button')).focus({ preventScroll: true });
+    (next ?? chooser).focus({ preventScroll: true });
   });
   document.addEventListener('sss:tracker-change', trackerChanged);
   window.addEventListener('storage', event => { if (event.key === trackerAPI.key || event.key === null) trackerChanged(); });
@@ -620,12 +651,12 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     const targets = envyTargets(envyCategory);
     clearUnavailableEnvyTargets(state.items, targets);
     syncTracker(levelEdit);
-    const equipmentSelect = $('rcp-new-type');
-    const previousEquipment = equipmentSelect.value;
-    equipmentSelect.innerHTML = '<option value="">Choose equipment…</option>' + makeEquipmentOptions(DATA.items, previousEquipment);
-    equipmentSelect.value = DATA.items.includes(previousEquipment) ? previousEquipment : '';
-    $('rcp-add-item').disabled = !equipmentSelect.value;
     const container = $('rcp-items');
+    const hasEquipment = state.items.length > 0;
+    if (state.hadEquipment !== hasEquipment) {
+      showEquipment(!hasEquipment);
+      state.hadEquipment = hasEquipment;
+    }
     if (!state.items.length) {
       container.innerHTML = '<p class="rcp-empty">No equipment added yet. Choose an equipment type above and click “Add equipment”.</p>';
     } else {
@@ -755,10 +786,7 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     $('rcp-save-build').disabled = empty;
     $('rcp-share-build').disabled = empty || state.sharing;
   }
-  $('rcp-new-type').addEventListener('change', () => {
-    $('rcp-add-item').disabled = !$('rcp-new-type').value;
-  });
-  $('rcp-add-item').addEventListener('click',()=>addItem($('rcp-new-type').value));
+  $('rcp-add-item').addEventListener('click',()=>addItem(state.selection));
   $('rcp-reset').addEventListener('click',()=>{state.items=[];state.nextId=1;state.trackerLink=null;render();});
   $('rcp-items').addEventListener('toggle',ev=>{ const id=ev.target.dataset?.gemItem; const item=state.items.find(i=>i.id===Number(id)); if(item)item.armorGemsOpen=ev.target.open; },true);
   $('rcp-items').addEventListener('change',ev=>{
@@ -902,6 +930,7 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     .then(live => {
       if (!Array.isArray(live.enchantments) || !Array.isArray(live.items)) throw new Error('Unexpected data');
       DATA = live;
+      selectEquipment(picker.update(DATA));
       enchantByName.clear();
       DATA.enchantments.forEach(e=>enchantByName.set(e.name.toLowerCase(),e));
       state.items.forEach(item => { item.enchants = item.enchants.filter(entry => !entry.name || DATA.enchantments.some(e => e.name===entry.name && e.items.includes(item.type))); });
