@@ -2,8 +2,8 @@
 import { scriptJSON } from '../lib/game-catalogs.js';
 import { enchantmentData } from '../lib/site-catalogs.js';
 
-const entries = enchantmentData().enchantments.map(({ id, name, description, source, maxLevel, costMode, costRule, runes }) => ({
-  id, name, description, source, maxLevel, costMode, costRule, runes,
+const entries = enchantmentData().enchantments.map(({ id, name, category, description, source, maxLevel, costMode, costRule, runes }) => ({
+  id, name, category, description, source, maxLevel, costMode, costRule, runes,
 }));
 ---
 

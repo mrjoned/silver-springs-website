@@ -40,6 +40,15 @@ html[data-tools-embedded] #runecrafting-planner { padding: 18px 0 24px; }
 .tool-track:hover { background: var(--tool-hover); }
 html:not([data-tools-embedded]) .tool-track { display: none; }
 
+/* In-game Lexicon colors, brightened for small text on dark cards and menus. */
+.enchantment-name { color: #cf85ff; }
+.enchantment-name.enchantment-avatar { color: #80dc87; }
+.enchantment-name.enchantment-aphelion { color: #99a6ff; }
+.enchantment-name.enchantment-paradigm { color: #ff7566; }
+.enchantment-name.enchantment-impetus { color: #e5c16b; }
+.enchantment-tracker [data-acquired="true"] .enchantment-name,
+.enchantment-tracker input:checked + span .enchantment-name { color: inherit; }
+
 .equipment-picker .equipment-categories { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px; }
 .equipment-picker .equipment-types { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr)); }
 .equipment-picker button {

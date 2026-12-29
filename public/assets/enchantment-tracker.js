@@ -52,7 +52,7 @@
     matching.sort((a, b) => Number(b.name.includes(query)) - Number(a.name.includes(query)));
     $('tracker-matches').innerHTML = matching.slice(0, 8).map(({ entry }) => {
       const tracked = isTracked(entry.id);
-      return `<div class="tracker-match"><span>${escape(entry.name)}</span><button type="button" data-track-enchantment="${escape(entry.id)}" aria-label="Track ${escape(entry.name)}"${tracked ? ' disabled' : ''}>${tracked ? 'Tracked' : '+ Track'}</button></div>`;
+      return `<div class="tracker-match">${window.SSSEnchantmentName(entry)}<button type="button" data-track-enchantment="${escape(entry.id)}" aria-label="Track ${escape(entry.name)}"${tracked ? ' disabled' : ''}>${tracked ? 'Tracked' : '+ Track'}</button></div>`;
     }).join('') + (matching.length > 8 ? `<p>Showing 8 of ${matching.length} matches. Refine your search to see more.</p>` : '');
     if (!matching.length) $('tracker-matches').innerHTML = '<p>No matching enchantments.</p>';
   }
@@ -70,7 +70,7 @@
       : '';
     return `<article class="tracker-entry" data-kind="${kind}" data-key="${escape(key)}" data-acquired="${row.acquired}">
       <div class="tracker-entry-title">
-        <label><input type="checkbox" data-field="acquired" aria-label="Mark ${escape(name)} acquired"${row.acquired ? ' checked' : ''}><strong>${escape(name)}</strong></label>
+        <label><input type="checkbox" data-field="acquired" aria-label="Mark ${escape(name)} acquired"${row.acquired ? ' checked' : ''}><strong>${entry ? window.SSSEnchantmentName(entry) : escape(name)}</strong></label>
         <button type="button" data-remove aria-label="Remove ${escape(name)}">×</button>
       </div>
       <div class="tracker-fields">${levels}<label>Quantity<input type="number" data-field="quantity" min="1" max="999" step="1" value="${row.quantity}" aria-label="Quantity for ${escape(name)}"></label></div>
@@ -105,7 +105,7 @@
       '<p>Track an enchantment from this search, the Lexicon, or the Equipment Guide. Add gems by type.</p>';
     $('tracker-build').hidden = !extras.length;
     buildItems.innerHTML = extras.map((row, index) =>
-      `<label><input type="checkbox" data-extra="${index}"${row.acquired ? ' checked' : ''}><span>${escape(buildLabel(row))}</span><strong>×${row.quantity}</strong></label>`
+      `<label><input type="checkbox" data-extra="${index}"${row.acquired ? ' checked' : ''}><span>${row.id ? window.SSSEnchantmentName(catalog.get(row.id), buildLabel(row)) : escape(buildLabel(row))}</span><strong>×${row.quantity}</strong></label>`
     ).join('');
     renderTotals();
     $('tracker-copy').disabled = !hasItems;

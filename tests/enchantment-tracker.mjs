@@ -11,6 +11,25 @@ const sandbox = {
 };
 runInNewContext(readFileSync('public/assets/tool-requirements.js', 'utf8'), sandbox);
 const api = sandbox.SSSToolRequirements;
+const names = {};
+runInNewContext(readFileSync('public/assets/enchantment-name.js', 'utf8'), { window: names });
+const label = names.SSSEnchantmentName;
+for (const [category, name, tone] of [
+  ['Avatar', 'Avatar of Bats', 'avatar'],
+  ['Aphelion', 'Aphelion of Ceres', 'aphelion'],
+  ['Paradigm', 'Paradigm of Greed', 'paradigm'],
+  ['Paradigm', 'Paradigm of Envy', 'paradigm'],
+  ['Impetus', 'Impetus of Athena', 'impetus'],
+  ['Utility', 'Mending', 'default'],
+]) {
+  const markup = label({ name, category });
+  assert.equal(markup, label(name));
+  assert.ok(markup.includes('enchantment-' + tone + '"'));
+}
+assert.match(label('Other Impetuses'), /enchantment-impetus"/);
+assert.match(label('Other Avatars'), /enchantment-avatar"/);
+assert.equal(label({ name: '<a>', category: '" onclick="bad' }), '<span class="enchantment-name enchantment-default">&lt;a&gt;</span>');
+assert.match(label('Paradigm of Greed', 'Greed & <Envy>'), /Greed &amp; &lt;Envy&gt;/);
 const catalog = new Map([
   ['runic', { id: 'runic', name: 'Runic', source: 'Runecrafted', costRule: 'per-level', maxLevel: 3, runes: ['Void', 'Void', 'Tides', 'Aegis', 'Aegis'] }],
   ['upgrade', { id: 'upgrade', name: 'Upgrade', source: 'Runecrafted', costRule: 'once', maxLevel: 5, runes: ['Aegis', 'Aegis', 'Tides', 'Void', 'Stones'] }],

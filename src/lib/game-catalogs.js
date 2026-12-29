@@ -145,7 +145,7 @@ export function versionedAsset(path) {
   return path+'?v='+version;
 }
 const versionToolAssets = html => html.replace(
-  /(src|href)="(\/assets\/(?:description-format\.(?:js|css)|hub-data\.js|tool-theme\.css|tool-requirements\.js|equipment-picker\.js))"/g,
+  /(src|href)="(\/assets\/(?:description-format\.(?:js|css)|hub-data\.js|tool-theme\.css|tool-requirements\.js|equipment-picker\.js|enchantment-name\.js))"/g,
   (_,attr,path)=>attr+'="'+versionedAsset(path)+'"',
 );
 export function renderTool(name,catalog=loadGameCatalogs(),template) {
