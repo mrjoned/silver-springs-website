@@ -42,12 +42,39 @@ html:not([data-tools-embedded]) .tool-track { display: none; }
 
 /* In-game Lexicon colors, brightened for small text on dark cards and menus. */
 .enchantment-name { color: #cf85ff; }
+.enchantment-name.enchantment-vanilla { color: #bbbbbb; }
+.enchantment-name.enchantment-enhanced { color: #66eeee; }
+.enchantment-name.enchantment-curse { color: #ff9955; }
 .enchantment-name.enchantment-avatar { color: #80dc87; }
 .enchantment-name.enchantment-aphelion { color: #99a6ff; }
 .enchantment-name.enchantment-paradigm { color: #ff7566; }
 .enchantment-name.enchantment-impetus { color: #e5c16b; }
+
+/* Each Mythical borrows its relic's colors or the effect of its attack. */
+.enchantment-mythical { --mythical-colors: #ff96da, #d7afff, #70f3ee; color: #ffade6; }
+[data-mythical="cryovolcano"] { --mythical-colors: #6edfff, #d1f5ff 38%, #ffad71 65%, #ff7166; }
+[data-mythical="cyclotron"] { --mythical-colors: #ffb754, #effc83 46%, #60ec95; }
+[data-mythical="man-eater"] { --mythical-colors: #ff795c, #ffb568 48%, #ff7eb1; }
+[data-mythical="ragnarok"] { --mythical-colors: #ffca48, #fff9c6 44%, #75f4ff 65%, #81aaff; }
+[data-mythical="hellhound"] { --mythical-colors: #ff6280, #ff8653 36%, #ffce75 62%, #ff6371; }
+[data-mythical="tesseract"] { --mythical-colors: #d28bff, #efabff 30%, #79eaff 63%, #84ffaf; }
+[data-mythical="whirlpool"] { --mythical-colors: #809aff, #50daff 45%, #7bfff1 65%, #7baaff; }
+[data-mythical="whispering"] { --mythical-colors: #41dec7, #a9faff 50%, #ceacff; }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  @media screen and (forced-colors: none) {
+    .mythical-title {
+      background-image: linear-gradient(100deg, var(--mythical-colors));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .mythical-title::selection { color: HighlightText; background: Highlight; }
+  }
+}
 .enchantment-tracker [data-acquired="true"] .enchantment-name,
-.enchantment-tracker input:checked + span .enchantment-name { color: inherit; }
+.enchantment-tracker input:checked + span .enchantment-name,
+.enchantment-tracker [data-acquired="true"] .mythical-title,
+.enchantment-tracker input:checked + span .mythical-title { background: none; color: inherit; }
 
 .equipment-picker .equipment-categories { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px; }
 .equipment-picker .equipment-types { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr)); }

@@ -363,7 +363,7 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
     // regardless of which Airtable incompatibility field supplied them.
     const vanilla = compactVariants(names.filter(name => vanillaNames.has(vanillaBase(name))));
     const other = compactVariants(names.filter(name => !vanillaNames.has(vanillaBase(name))));
-    const tags = arr => `<div class="rcp-incompatibility-list">${arr.map(name=>`<span class="rcp-incompatibility-tag">${window.SSSEnchantmentName(name)}</span>`).join('')}</div>`;
+    const tags = arr => `<div class="rcp-incompatibility-list">${arr.map(name=>`<span class="rcp-incompatibility-tag">${window.SSSEnchantmentName.reference(name, DATA.enchantments)}</span>`).join('')}</div>`;
     return `<div class="rcp-incompatibility"><div class="rcp-incompatibility-heading">Incompatibilities</div>${
       names.length ? `${other.length ? `<div class="rcp-incompatibility-subheading">Runecrafted</div>${tags(other)}` : ''}${vanilla.length ? `<div class="rcp-incompatibility-subheading">Vanilla</div>${tags(vanilla)}` : ''}` :
       `<div class="rcp-incompatibility-none">No known enchantment conflicts.</div>`

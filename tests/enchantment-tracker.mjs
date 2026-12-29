@@ -14,6 +14,24 @@ const api = sandbox.SSSToolRequirements;
 const names = {};
 runInNewContext(readFileSync('public/assets/enchantment-name.js', 'utf8'), { window: names });
 const label = names.SSSEnchantmentName;
+const sourceExamples = [
+  { name: 'Mending', source: 'Vanilla', tone: 'vanilla' },
+  { name: 'Bane of Arthropods', source: 'Enhanced Vanilla', tone: 'enhanced' },
+  { name: 'Curse of Binding', source: 'Curse', tone: 'curse' },
+  { name: 'Kindle Touch', source: 'Runecrafted', tone: 'default' },
+  { name: 'Fire Aspect III', source: 'Runecrafted', tone: 'default' },
+  { name: 'Avatar of Bats', source: 'Runecrafted', category: 'Avatar', tone: 'avatar' },
+];
+for (const entry of sourceExamples) {
+  assert.ok(label(entry).includes('enchantment-' + entry.tone + '"'));
+  assert.equal(label.reference(entry.name, sourceExamples), label(entry));
+}
+assert.match(label.reference('Bane Of Arthropods', sourceExamples), /enchantment-enhanced"/);
+assert.match(label.reference('Fire Aspect (including III)', sourceExamples), /enchantment-vanilla"/);
+assert.match(label.reference('Mending', [{ name: 'Mending', source: 'Enhanced Vanilla' }]), /enchantment-enhanced"/);
+assert.match(label.reference('Other Paradigms', sourceExamples), /enchantment-paradigm"/);
+assert.match(label.reference('Cryovolcano', sourceExamples), /data-mythical="cryovolcano"/);
+assert.match(label.reference('<b>Unknown</b>', sourceExamples), /&lt;b&gt;Unknown&lt;\/b&gt;/);
 for (const [category, name, tone] of [
   ['Avatar', 'Avatar of Bats', 'avatar'],
   ['Aphelion', 'Aphelion of Ceres', 'aphelion'],
@@ -28,6 +46,20 @@ for (const [category, name, tone] of [
 }
 assert.match(label('Other Impetuses'), /enchantment-impetus"/);
 assert.match(label('Other Avatars'), /enchantment-avatar"/);
+const theme = readFileSync('public/assets/tool-theme.css', 'utf8');
+const palettes = new Set();
+for (const name of ['Cryovolcano', 'Cyclotron', 'Man-Eater', 'Ragnarok', 'Tartarean Hellhound', 'Tesseract', 'Whirlpool', 'Whispering']) {
+  const markup = label({ name: name + '🌟', source: 'Mythical' });
+  const palette = markup.match(/data-mythical="([^"]+)"/)[1];
+  assert.notEqual(palette, 'default');
+  assert.ok(theme.includes(`[data-mythical="${palette}"]`));
+  assert.ok(markup.includes(`>${name}</span>🌟</span>`));
+  assert.equal(label(name), markup.replace('🌟', ''));
+  palettes.add(palette);
+}
+assert.equal(palettes.size, 8);
+assert.match(label('Tartean Hellhound'), /data-mythical="hellhound"/);
+assert.match(label({ name: 'New <relic>🌟', source: 'Mythical' }, 'New <relic>🌟 & more'), /New &lt;relic&gt;<\/span>🌟 &amp; more/);
 assert.equal(label({ name: '<a>', category: '" onclick="bad' }), '<span class="enchantment-name enchantment-default">&lt;a&gt;</span>');
 assert.match(label('Paradigm of Greed', 'Greed & <Envy>'), /Greed &amp; &lt;Envy&gt;/);
 const catalog = new Map([
