@@ -44,10 +44,10 @@ html:not([data-tools-embedded]) .tool-track { display: none; }
 .enchantment-name { color: #cf85ff; }
 .enchantment-name.enchantment-vanilla { color: #bbbbbb; }
 .enchantment-name.enchantment-enhanced { color: #66eeee; }
-.enchantment-name.enchantment-curse { color: #ff9955; }
+.enchantment-name.enchantment-curse { color: #ff7566; }
 .enchantment-name.enchantment-avatar { color: #80dc87; }
 .enchantment-name.enchantment-aphelion { color: #99a6ff; }
-.enchantment-name.enchantment-paradigm { color: #ff7566; }
+.enchantment-name.enchantment-paradigm { color: #ff9955; }
 .enchantment-name.enchantment-impetus { color: #e5c16b; }
 
 /* Each Mythical borrows its relic's colors or the effect of its attack. */
