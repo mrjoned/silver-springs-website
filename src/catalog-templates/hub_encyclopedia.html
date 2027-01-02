@@ -29,8 +29,99 @@ main,.wrap{max-width:none}main{padding:22px 20px 40px}body:has(>.wrap){padding:2
 .itembtn.active small{color:#240e1c}.btn.pink:hover,.load:hover,.result button:hover{background:#ffb2d7}
 @media(max-width:600px){main{padding:18px 12px 30px}body:has(>.wrap){padding:18px 12px 30px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
-</style><script src="/assets/hub-data.js"></script><script src="/assets/enchantment-name.js"></script><script src="/vendor/marked-17.0.5.umd.js"></script><script src="/assets/description-format.js"></script><link rel="stylesheet" href="/assets/description-format.css"><link rel="stylesheet" href="/assets/tool-theme.css"></head><body><main class="wrap"><header><div class="pink" style="font-weight:700;letter-spacing:.1em;font-size:.8rem">RUNECRAFTING REFERENCE</div><h1>Lexicon</h1><p class="intro">Explore enchantments, discover what they do, filter by the runes you own, see where they belong, and check recipes and incompatibilities before planning your next build.</p></header><section class="controls" aria-label="Enchantment filters"><div class="control"><label for="search">Search enchantments</label><input id="search" type="search" placeholder="Search names or descriptions…" autocomplete="off"></div><div class="control"><label for="equipment">Equipment</label><select id="equipment"><option value="">All equipment</option></select></div><div class="control"><label for="source">Source</label><select id="source"><option value="">All sources</option></select></div><div class="control"><label for="category">Category</label><select id="category"><option value="">All categories</option></select></div><div class="control"><label for="rune">Rune used</label><select id="rune"><option value="">All runes</option></select></div></section><div class="meta"><div id="count" class="count" aria-live="polite"></div><button id="clear" class="secondary" type="button">Clear filters</button></div><section id="cards" class="grid" aria-label="Enchantment results"></section><p id="status" class="status" role="status" hidden></p></main><script>
-(()=>{'use strict';let DATA=__SSS_ENCHANTMENT_DATA__;const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const desc=(value,e)=>window.SSSDescriptions.format(value,e,DATA.glossary);const roman=/\s+([IVXLCDM]+)$/i;const base=s=>String(s||'').replace(roman,'').trim();const vanilla=new Set('silk touch|fortune|efficiency|unbreaking|mending|infinity|power|punch|flame|looting|sharpness|smite|bane of arthropods|fire aspect|knockback|sweeping edge|protection|fire protection|blast protection|projectile protection|feather falling|respiration|aqua affinity|depth strider|frost walker|soul speed|swift sneak|thorns|binding curse|vanishing curse|curse of binding|curse of vanishing|riptide|loyalty|channeling|impaling|multishot|piercing|quick charge|luck of the sea|lure|density|breach|wind burst|lunge'.split('|'));const listNames=e=>Array.isArray(e.incompatible)?e.incompatible:[];const grouped=names=>{const map=new Map();names.forEach(n=>{if(!n)return;const b=base(n),key=b.toLowerCase();if(!map.has(key))map.set(key,{b,plain:false,lv:[]});const v=map.get(key),match=String(n).match(roman);if(match)v.lv.push(match[1]);else v.plain=true});return [...map.values()].map(v=>v.plain&&v.lv.length?`${v.b} (including ${[...new Set(v.lv)].join(', ')})`:v.plain?v.b:v.lv.length?[...new Set(v.lv)].map(l=>v.b+' '+l).join(', '):v.b)};function conflicts(e){const names=[...listNames(e)];for(const other of DATA.enchantments){if(other.name===e.name||!other.items?.some(i=>e.items?.includes(i)))continue;const otherNames=listNames(other);const groupRule=(a,b)=>a.includes('Other Avatars')&&b.startsWith('Avatar of ')||a.includes('Other Impetuses')&&b.startsWith('Impetus of ')||a.includes('Other Paradigms')&&b.startsWith('Paradigm of ');if(otherNames.includes(e.name)||groupRule(otherNames,e.name)||groupRule(names,other.name)){names.push(other.name)}}return [...new Set(names.filter(n=>!/^Other (Avatars|Impetuses|Paradigms)$/.test(n)))].sort((a,b)=>a.localeCompare(b))}function chips(names, enchantments=false){return `<div class="chips">${names.map(n=>`<span class="chip">${enchantments?window.SSSEnchantmentName.reference(n, DATA.enchantments):esc(n)}</span>`).join('')}</div>`}function card(e){const incompatible=conflicts(e),v=grouped(incompatible.filter(n=>vanilla.has(base(n).toLowerCase()))),r=grouped(incompatible.filter(n=>!vanilla.has(base(n).toLowerCase())));const runes=e.costMode==='free'||!e.runes?.length?'<p class="note">No rune cost</p>':`<div class="runes">${e.runes.map((n,i)=>`<span class="rune">${i+1}. ${esc(n)}</span>`).join('')}</div><p class="note">Rune sequence per level (when applicable).</p>`;return `<article class="card"><div class="top"><h2>${window.SSSEnchantmentName(e)}</h2><span class="source">${esc(e.source||'Unknown')}</span></div><div class="badges"><span class="tag">${esc(e.category||'Uncategorized')}</span>${e.maxLevel?`<span class="tag">Max level ${esc(e.maxLevel)}</span>`:''}</div><button type="button" class="tool-track" data-track-enchantment="${esc(e.id)}" aria-label="Track ${esc(e.name)}">+ Track</button><div class="desc expanded sss-richtext">${desc(e.description,e)}</div><details class="detail"><summary>Equipment, recipe &amp; incompatibilities</summary><div class="sub">Compatible equipment</div>${chips(e.items||[])}<div class="sub">Rune recipe</div>${runes}<div class="sub">Incompatibilities</div>${r.length?'<div class="note">Runecrafted</div>'+chips(r,true):''}${v.length?'<div class="note" style="margin-top:8px">Vanilla</div>'+chips(v,true):''}${!r.length&&!v.length?'<p class="note">No listed incompatibilities.</p>':''}</details></article>`}function options(id,values){const sel=$(id),old=sel.value;sel.innerHTML='<option value="">'+({equipment:'All equipment',source:'All sources',category:'All categories',rune:'All runes'}[id])+'</option>'+values.sort((a,b)=>a.localeCompare(b)).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');sel.value=values.includes(old)?old:'';syncCustom(id)}const filterIds=['equipment','source','category','rune'];
+.count{margin-right:auto}
+#views{display:flex;gap:3px;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:11px}
+#views button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:6px 12px;font-size:.91rem;border-radius:7px;color:var(--muted);background:transparent;border:1px solid transparent}
+#views button:hover,.lex-row summary:hover,.lex-family>summary:hover{background:var(--tool-hover);color:var(--text)}
+#views button[aria-pressed=true]{border-color:#efb4d05c;background:#efb4d021;color:var(--tool-highlight)}
+#views svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#clear{padding:7px 12px}
+#clear:hover{color:var(--bg)}
+.lex-list,.lex-family{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.lex-row{position:relative}
+.lex-row+.lex-row{border-top:1px solid var(--line)}
+.lex-row summary,.lex-family>summary{border-radius:10px;gap:14px;padding:12px 16px;min-height:56px}
+.lex-row summary::-webkit-details-marker,.lex-family>summary::-webkit-details-marker{display:none}
+.lex-row summary::before,.lex-family>summary::before{content:"";width:7px;height:7px;flex:none;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.lex-row details[open]>summary::before,.lex-family[open]>summary::before{transform:rotate(45deg)}
+.lex-row summary{display:grid;grid-template-columns:10px 2fr 1fr 1fr 58px;font-weight:400;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+html[data-tools-embedded] .lex-row summary{padding-right:110px}
+.lex-name{font-weight:700;font-size:1rem}
+.lex-level{text-align:right;white-space:nowrap}
+.lex-row .tool-track{position:absolute;top:9px;right:12px;min-height:38px;min-width:80px;margin:0;padding:4px 9px}
+.lex-body{padding:4px 20px 20px 40px}
+.lex-body .desc{max-width:82ch}
+.lex-family+.lex-family{margin-top:10px}
+.lex-family>summary{font-size:1.1rem}
+.lex-family>summary>.enchantment-name{min-width:155px}
+.family-count{color:var(--text);background:var(--field);padding:2px 9px;border-radius:6px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.family-sample{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.92rem;font-weight:400}
+.lex-family[open]>.grid{border-top:1px solid var(--line);padding:12px;background:var(--field);border-radius:0 0 12px 12px;gap:12px}
+@media(max-width:740px){
+  #views{order:1;width:100%}
+  #views button{flex:1;padding-inline:4px}
+  .lex-row summary{grid-template-columns:10px auto auto 1fr;gap:1px 10px;padding:9px 12px;font-size:.8rem}
+  .lex-row summary::before{grid-row:1/3}
+  .lex-name{grid-column:2/-1}
+  .lex-level{text-align:left}
+  .lex-body{padding:6px 14px 16px}
+  .lex-family>summary>.enchantment-name{min-width:auto}
+}
+@media(max-width:520px){
+  .count{font-size:.83rem}
+  #views button{font-size:.84rem;gap:4px}
+  #views svg{display:none}
+  .family-sample{display:none}
+  .family-count{margin-left:auto}
+  .lex-row summary{grid-template-columns:10px 1fr auto}
+  .lex-category{grid-column:2/-1}
+  .lex-level{grid-row:2;grid-column:3}
+  .lex-row summary::before{grid-row:1/4}
+  html[data-tools-embedded] .lex-row summary{padding-right:94px}
+  .lex-row .tool-track{right:7px;min-width:74px}
+  .lex-family[open]>.grid{padding:6px}
+}
+</style><script src="/assets/hub-data.js"></script><script src="/assets/enchantment-name.js"></script><script src="/vendor/marked-17.0.5.umd.js"></script><script src="/assets/description-format.js"></script><link rel="stylesheet" href="/assets/description-format.css"><link rel="stylesheet" href="/assets/tool-theme.css"></head><body><main class="wrap"><header><div class="pink" style="font-weight:700;letter-spacing:.1em;font-size:.8rem">RUNECRAFTING REFERENCE</div><h1>Lexicon</h1><p class="intro">Explore enchantments, discover what they do, filter by the runes you own, see where they belong, and check recipes and incompatibilities before planning your next build.</p></header><section class="controls" aria-label="Enchantment filters"><div class="control"><label for="search">Search enchantments</label><input id="search" type="search" placeholder="Search names or descriptions…" autocomplete="off"></div><div class="control"><label for="equipment">Equipment</label><select id="equipment"><option value="">All equipment</option></select></div><div class="control"><label for="source">Source</label><select id="source"><option value="">All sources</option></select></div><div class="control"><label for="category">Category</label><select id="category"><option value="">All categories</option></select></div><div class="control"><label for="rune">Rune used</label><select id="rune"><option value="">All runes</option></select></div></section>
+<div class="meta">
+  <div id="count" class="count" aria-live="polite"></div>
+  <div id="views" role="group" aria-label="Lexicon view">
+    <button type="button" data-view="cards" aria-pressed="true">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>
+      Card Style
+    </button>
+    <button type="button" data-view="list" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 4h1m4 0h11M2 10h1m4 0h11M2 16h1m4 0h11"/></svg>
+      List Style
+    </button>
+    <button type="button" data-view="families" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m10 2 8 4-8 4-8-4zM2 10l8 4 8-4M2 14l8 4 8-4"/></svg>
+      Family Index
+    </button>
+  </div>
+  <button id="clear" class="secondary" type="button">Clear filters</button>
+</div>
+<section id="cards" class="grid" aria-label="Enchantment results"></section>
+<p id="status" class="status" role="status" hidden></p></main><script>
+(()=>{'use strict';let DATA=__SSS_ENCHANTMENT_DATA__;const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const desc=(value,e)=>window.SSSDescriptions.format(value,e,DATA.glossary);const roman=/\s+([IVXLCDM]+)$/i;const base=s=>String(s||'').replace(roman,'').trim();const vanilla=new Set('silk touch|fortune|efficiency|unbreaking|mending|infinity|power|punch|flame|looting|sharpness|smite|bane of arthropods|fire aspect|knockback|sweeping edge|protection|fire protection|blast protection|projectile protection|feather falling|respiration|aqua affinity|depth strider|frost walker|soul speed|swift sneak|thorns|binding curse|vanishing curse|curse of binding|curse of vanishing|riptide|loyalty|channeling|impaling|multishot|piercing|quick charge|luck of the sea|lure|density|breach|wind burst|lunge'.split('|'));const listNames=e=>Array.isArray(e.incompatible)?e.incompatible:[];const grouped=names=>{const map=new Map();names.forEach(n=>{if(!n)return;const b=base(n),key=b.toLowerCase();if(!map.has(key))map.set(key,{b,plain:false,lv:[]});const v=map.get(key),match=String(n).match(roman);if(match)v.lv.push(match[1]);else v.plain=true});return [...map.values()].map(v=>v.plain&&v.lv.length?`${v.b} (including ${[...new Set(v.lv)].join(', ')})`:v.plain?v.b:v.lv.length?[...new Set(v.lv)].map(l=>v.b+' '+l).join(', '):v.b)};function conflicts(e){const names=[...listNames(e)];for(const other of DATA.enchantments){if(other.name===e.name||!other.items?.some(i=>e.items?.includes(i)))continue;const otherNames=listNames(other);const groupRule=(a,b)=>a.includes('Other Avatars')&&b.startsWith('Avatar of ')||a.includes('Other Impetuses')&&b.startsWith('Impetus of ')||a.includes('Other Paradigms')&&b.startsWith('Paradigm of ');if(otherNames.includes(e.name)||groupRule(otherNames,e.name)||groupRule(names,other.name)){names.push(other.name)}}return [...new Set(names.filter(n=>!/^Other (Avatars|Impetuses|Paradigms)$/.test(n)))].sort((a,b)=>a.localeCompare(b))}function chips(names, enchantments=false){return `<div class="chips">${names.map(n=>`<span class="chip">${enchantments?window.SSSEnchantmentName.reference(n, DATA.enchantments):esc(n)}</span>`).join('')}</div>`}
+function recipe(e){
+  const incompatible=conflicts(e),v=grouped(incompatible.filter(n=>vanilla.has(base(n).toLowerCase()))),r=grouped(incompatible.filter(n=>!vanilla.has(base(n).toLowerCase())));const runes=e.costMode==='free'||!e.runes?.length?'<p class="note">No rune cost</p>':`<div class="runes">${e.runes.map((n,i)=>`<span class="rune">${i+1}. ${esc(n)}</span>`).join('')}</div><p class="note">Rune sequence per level (when applicable).</p>`;
+  return `
+    <div class="sub">Compatible equipment</div>${chips(e.items||[])}
+    <div class="sub">Rune recipe</div>${runes}
+    <div class="sub">Incompatibilities</div>${r.length?'<div class="note">Runecrafted</div>'+chips(r,true):''}${v.length?'<div class="note" style="margin-top:8px">Vanilla</div>'+chips(v,true):''}${!r.length&&!v.length?'<p class="note">No listed incompatibilities.</p>':''}`;
+}
+function trackButton(e){return `<button type="button" class="tool-track" data-track-enchantment="${esc(e.id)}" aria-label="Track ${esc(e.name)}">+ Track</button>`}
+function description(e){return `<div class="desc expanded sss-richtext">${desc(e.description,e)}</div>`}
+function card(e){
+  return `<article class="card">
+    <div class="top"><h2>${window.SSSEnchantmentName(e)}</h2><span class="source">${esc(e.source||'Unknown')}</span></div>
+    <div class="badges"><span class="tag">${esc(e.category||'Uncategorized')}</span>${e.maxLevel?`<span class="tag">Max level ${esc(e.maxLevel)}</span>`:''}</div>
+    ${trackButton(e)}
+    ${description(e)}
+    <details class="detail"><summary>Equipment, recipe &amp; incompatibilities</summary>${recipe(e)}</details>
+  </article>`;
+}
+function options(id,values){const sel=$(id),old=sel.value;sel.innerHTML='<option value="">'+({equipment:'All equipment',source:'All sources',category:'All categories',rune:'All runes'}[id])+'</option>'+values.sort((a,b)=>a.localeCompare(b)).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');sel.value=values.includes(old)?old:'';syncCustom(id)}const filterIds=['equipment','source','category','rune'];
 function closeMenus(except){
   document.querySelectorAll('.custom-menu').forEach(menu=>{
     if(menu.id!==except){menu.hidden=true;menu.previousElementSibling.setAttribute('aria-expanded','false')}
@@ -95,5 +186,75 @@ function searchableText(e) {
   return text;
 }
 
-function render(){const q=$('search').value.trim().toLowerCase(),equipment=$('equipment').value,source=$('source').value,category=$('category').value,rune=$('rune').value;const matches=DATA.enchantments.filter(e=>(!q||searchableText(e).includes(q))&&(!equipment||e.items?.includes(equipment))&&(!source||e.source===source)&&(!category||e.category===category)&&(!rune||(e.runes||[]).some(n=>n===rune))).sort((a,b)=>a.name.localeCompare(b.name));$('count').textContent=`Showing ${matches.length} of ${DATA.enchantments.length} enchantments`;$('cards').innerHTML=matches.length?matches.map(card).join(''):'<div class="empty">No enchantments match your filters. Try clearing one or more filters.</div>'}function refresh(){options('equipment',[...new Set(DATA.enchantments.flatMap(e=>e.items||[]))]);options('source',[...new Set(DATA.enchantments.map(e=>e.source).filter(Boolean))]);options('category',[...new Set(DATA.enchantments.map(e=>e.category).filter(Boolean))]);options('rune',[...new Set(DATA.enchantments.filter(e=>e.costMode!=='free').flatMap(e=>e.runes||[]).filter(Boolean))]);render()}['search','equipment','source','category','rune'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));$('clear').addEventListener('click',()=>{$('search').value='';['equipment','source','category','rune'].forEach(id=>{$(id).value='';syncCustom(id)});render()});initCustom();refresh();window.SSSHubData.fetch().then(r=>{if(!r.ok)throw Error('Live endpoint unavailable');return r.json()}).then(live=>{if(!Array.isArray(live.enchantments))throw Error('Unexpected data');DATA=live;refresh();$('status').hidden=true}).catch(()=>{$('status').hidden=false;$('status').textContent='Could not refresh enchantments. You can still browse the saved catalog.'})})();
+
+const viewKey='sss-lexicon-view';
+const viewButtons=[...$('views').querySelectorAll('[data-view]')];
+let view='cards';
+function setView(value){
+  view=viewButtons.some(button=>button.dataset.view===value)?value:'cards';
+  for(const button of viewButtons) button.setAttribute('aria-pressed',String(button.dataset.view===view));
+}
+try { setView(localStorage.getItem(viewKey)); } catch { /* Storage is optional. */ }
+for(const button of viewButtons){
+  button.addEventListener('click',()=>{
+    if(view===button.dataset.view)return;
+    setView(button.dataset.view);
+    try { localStorage.setItem(viewKey,view); } catch { /* Keep the choice for this visit. */ }
+    render();
+  });
+}
+
+function listRow(e){
+  return `<article class="lex-row">
+    <details>
+      <summary>
+        <span class="lex-name">${window.SSSEnchantmentName(e)}</span>
+        <span class="lex-source">${esc(e.source||'Unknown')}</span>
+        <span class="lex-category">${esc(e.category||'Uncategorized')}</span>
+        <span class="lex-level">${e.maxLevel?'Max '+esc(e.maxLevel):'&mdash;'}</span>
+      </summary>
+      <div class="lex-body">${description(e)}${recipe(e)}</div>
+    </details>
+    ${trackButton(e)}
+  </article>`;
+}
+
+// These four families share the Runecrafted source but have distinct name colors.
+const familyNames=new Map([
+  ['Aphelion','Aphelions'], ['Avatar','Avatars'], ['Impetus','Impetuses'], ['Paradigm','Paradigms'],
+]);
+const sourceNames=new Map([['Curse','Curses'],['Mythical','Mythicals'],['Runecrafted','Other Runecrafted']]);
+function familyIndex(matches){
+  const groups=new Map();
+  for(const e of matches){
+    const label=familyNames.get(e.category) || sourceNames.get(e.source) || e.source || 'Other';
+    if(!groups.has(label))groups.set(label,[]);
+    groups.get(label).push(e);
+  }
+  return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([label,entries])=>{
+    const sample=entries.slice(0,3).map(e=>esc(e.name)).join(' &middot; ');
+    return `<details class="lex-family" ${groups.size===1?'open':''}>
+      <summary>
+        ${window.SSSEnchantmentName(entries[0],label)}
+        <span class="family-count">${entries.length}</span>
+        <span class="family-sample" aria-hidden="true">${sample}${entries.length>3?' &hellip;':''}</span>
+      </summary>
+      <div class="grid">${entries.map(card).join('')}</div>
+    </details>`;
+  }).join('');
+}
+function results(matches){
+  if(view==='families')return familyIndex(matches);
+  if(view==='list')return `<div class="lex-list">${matches.map(listRow).join('')}</div>`;
+  return matches.map(card).join('');
+}
+
+function render(){
+  const q=$('search').value.trim().toLowerCase(),equipment=$('equipment').value,source=$('source').value,category=$('category').value,rune=$('rune').value;
+  const matches=DATA.enchantments.filter(e=>(!q||searchableText(e).includes(q))&&(!equipment||e.items?.includes(equipment))&&(!source||e.source===source)&&(!category||e.category===category)&&(!rune||(e.runes||[]).some(n=>n===rune))).sort((a,b)=>a.name.localeCompare(b.name));
+  $('count').textContent=`Showing ${matches.length} of ${DATA.enchantments.length} enchantments`;
+  $('cards').className=matches.length && view==='cards'?'grid':'';
+  $('cards').innerHTML=matches.length?results(matches):'<div class="empty">No enchantments match your filters. Try clearing one or more filters.</div>';
+}
+function refresh(){options('equipment',[...new Set(DATA.enchantments.flatMap(e=>e.items||[]))]);options('source',[...new Set(DATA.enchantments.map(e=>e.source).filter(Boolean))]);options('category',[...new Set(DATA.enchantments.map(e=>e.category).filter(Boolean))]);options('rune',[...new Set(DATA.enchantments.filter(e=>e.costMode!=='free').flatMap(e=>e.runes||[]).filter(Boolean))]);render()}['search','equipment','source','category','rune'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));$('clear').addEventListener('click',()=>{$('search').value='';['equipment','source','category','rune'].forEach(id=>{$(id).value='';syncCustom(id)});render()});initCustom();refresh();window.SSSHubData.fetch().then(r=>{if(!r.ok)throw Error('Live endpoint unavailable');return r.json()}).then(live=>{if(!Array.isArray(live.enchantments))throw Error('Unexpected data');DATA=live;refresh();$('status').hidden=true}).catch(()=>{$('status').hidden=false;$('status').textContent='Could not refresh enchantments. You can still browse the saved catalog.'})})();
 </script></body></html>
